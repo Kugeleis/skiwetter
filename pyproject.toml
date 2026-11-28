@@ -3,7 +3,7 @@ name = "skiwetter"
 version = "0.6.3"
 description = "Ski weather dashboard for Altenberg"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "requests",
     "beautifulsoup4",

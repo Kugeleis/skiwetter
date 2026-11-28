@@ -13,6 +13,7 @@ def calculate_sum(a: int, b: int) -> int:
     """Calculates the sum of two integers."""
     return a + b
 
+
 class User:
     def __init__(self, name: str, age: int):
         self.name = name
@@ -37,10 +38,12 @@ python -m mypy src/
 
 ```python
 import pytest
-from src.wichteln.main import some_function # Example import
+from src.wichteln.main import some_function  # Example import
+
 
 def test_some_function_returns_expected_value():
     assert some_function(2, 3) == 5
+
 
 def test_some_function_handles_negative_numbers():
     assert some_function(-1, 1) == 0
@@ -105,6 +108,7 @@ class Calculator:
     Attributes:
         history: A list of operations performed.
     """
+
     def __init__(self):
         self.history = []
 
