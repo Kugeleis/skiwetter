@@ -10,7 +10,9 @@ COPY pyproject.toml .
 
 # Install dependencies from pyproject.toml
 # We use --system to install into the system python environment since we are in a container
-RUN uv pip install --system .
+RUN uv pip install --system . && \
+    uv pip install --system playwright && \
+    playwright install --with-deps chromium
 
 COPY scraper/ scraper/
 COPY common/ common/

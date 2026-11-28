@@ -12,35 +12,58 @@ def scraper():
     return SkiWeatherScraper(data_file="test_weather.json")
 
 
-def test_fetch_pdf_url_success(scraper):
-    with patch("requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.content = b'<html><a href="/r/123?page=media%2Fdownload">Tages-News 22.11.2025</a></html>'
-        mock_get.return_value = mock_response
-
-        url = scraper.fetch_pdf_url()
-        assert url == "https://www.altenberg.de/r/123?page=media%2Fdownload"
-
-
-def test_fetch_pdf_url_not_found(scraper):
-    with patch("requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.content = b'<html><a href="/other">Other Link</a></html>'
-        mock_get.return_value = mock_response
-
-        url = scraper.fetch_pdf_url()
-        assert url is None
+def test_find_pdf_links_static_preferred(scraper):
+    """The permanent partner/static link should be preferred over dynamic date links."""
+    html = (
+        '<html><body><a href="/r/91329422?page=media%2Fdownload">'
+        "Tages-News Statischer Link für Leistungsträger</a></body></html>"
+    )
+    links = scraper._find_pdf_links(html)
+    assert links == [
+        "https://www.altenberg.de/r/91329422?page=media%2Fdownload",
+    ]
 
 
-def test_download_pdf_success(scraper):
-    with patch("requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.content = b"%PDF-1.4..."
-        mock_get.return_value = mock_response
+def test_find_pdf_links_dynamic_date(scraper):
+    """A date-stamped link ('Tages-News 24.11.2025') is kept as a fallback after the static one."""
+    html = """<html>
+        <body>
+            <div class="abo-download-area">
+                <a href="/r/91329422?page=media/download" target="_blank" class="abo-download-link">
+                    Tages-News Statischer Link für Leistungsträger
+                </a>
+                <a href="/r/622108495?page=media%2Fdownload" target="_blank" class="abo-download-link">
+                    Tages-News 24.11.2025
+                </a>
+            </div>
+        </body></html>"""
+    links = scraper._find_pdf_links(html)
+    # Base URL concatenation preserves the unencoded href as-is
+    assert links[0] == "https://www.altenberg.de/r/91329422?page=media/download"
+    assert links[1] == "https://www.altenberg.de/r/622108495?page=media%2Fdownload"
 
-        pdf_data = scraper.download_pdf("http://example.com/file.pdf")
-        assert isinstance(pdf_data, io.BytesIO)
-        assert pdf_data.getvalue() == b"%PDF-1.4..."
+
+def test_find_pdf_links_no_date(scraper):
+    """A link that is not a PDF and has no date should not be picked up as a dated link.
+    The static partner link is returned as a valid candidate."""
+    html = """<html>
+        <body>
+            <div class="abo-download-area">
+                <a href="/r/91329422?page=media/download" target="_blank" class="abo-download-link">
+                    Tages-News Statischer Link für Leistungsträger
+                </a>
+            </div>
+        </body></html>"""
+    links = scraper._find_pdf_links(html)
+    # The static link IS now a valid candidate — this is the intended new behaviour
+    assert links == [
+        "https://www.altenberg.de/r/91329422?page=media/download",
+    ]
+
+
+def test_is_pdf():
+    assert SkiWeatherScraper._is_pdf("application/pdf", b"%PDF-1.4...") is True
+    assert SkiWeatherScraper._is_pdf("text/html", b"<html>") is False
 
 
 def test_extract_weather_data_success(scraper):
@@ -100,44 +123,5 @@ def test_save_data(scraper):
                 assert saved_data["test"] == "data"
 
 
-def test_fetch_pdf_url_handles_dynamic_link_text(scraper: SkiWeatherScraper):
-    """Test that the scraper correctly finds the PDF URL when the link text is dynamic."""
-    with patch("requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.content = """
-        <html>
-            <body>
-                <div class="abo-download-area">
-                    <a href="/r/91329422?page=media/download" target="_blank" class="abo-download-link">
-                        Tages-News Statischer Link für Leistungsträger
-                    </a>
-                    <a href="/r/622108495?page=media%2Fdownload" target="_blank" class="abo-download-link">
-                        Tages-News 24.11.2025
-                    </a>
-                </div>
-            </body>
-        </html>
-        """.encode()
-        mock_get.return_value = mock_response
-        url = scraper.fetch_pdf_url()
-        assert url == "https://www.altenberg.de/r/622108495?page=media%2Fdownload"
-
-
-def test_fetch_pdf_url_no_date_in_link(scraper: SkiWeatherScraper):
-    """Test that the scraper does not pick up a link with no date."""
-    with patch("requests.get") as mock_get:
-        mock_response = MagicMock()
-        mock_response.content = """
-        <html>
-            <body>
-                <div class="abo-download-area">
-                    <a href="/r/91329422?page=media/download" target="_blank" class="abo-download-link">
-                        Tages-News Statischer Link für Leistungsträger
-                    </a>
-                </div>
-            </body>
-        </html>
-        """.encode()
-        mock_get.return_value = mock_response
-        url = scraper.fetch_pdf_url()
-        assert url is None
+if __name__ == "__main__":
+    pytest.main([__file__])

@@ -4,23 +4,22 @@ import logging
 import os
 import shutil
 import sys
-from _io import BytesIO
 from datetime import UTC, datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any, TextIO
 
 import pdfplumber
-import requests
 from bs4 import BeautifulSoup
 from pdfplumber.page import Page
-from requests.models import Response
+from playwright.sync_api import sync_playwright
+from playwright.sync_api._generated import APIResponse, Browser, BrowserContext
 
 from common.helpers import get_data_file_path
 
 # Get the data directory using the common helper function.
 # This ensures consistency between local and Docker environments.
-data_dir = get_data_file_path().parent
+data_dir: Path = get_data_file_path().parent
 
 
 def setup_logging(log_file: Path | str = data_dir / "scraper.log") -> logging.Logger:
@@ -77,9 +76,13 @@ class SkiWeatherScraper:
     """Scrapes ski weather data from the Altenberg website PDF."""
 
     BASE_URL = "https://www.altenberg.de"
+    # The download page URL: serves Anubis bot challenge (so ctx.request works for PDF download)
     TAGES_NEWS_URL = (
         "https://www.altenberg.de/de/p/-de-p-tages-news-zum-download-47003971-/tages-news-zum-download/47003971/"
     )
+    # Permanent static PDF link for "Leistungsträger" / partners — always serves the latest Tages-News
+    STATIC_PDF_URL = "https://www.altenberg.de/r/91329422?page=media%2Fdownload"
+    PAGE_TIMEOUT_MS = 60_000
 
     def __init__(self, data_file: Path | str = data_dir / "weather.json"):
         """Initialize the scraper.
@@ -89,52 +92,97 @@ class SkiWeatherScraper:
         """
         self.data_file: Path | str = data_file
 
-    def fetch_pdf_url(self) -> str | None:
-        """Fetches the URL of the daily PDF.
+    def _find_pdf_links(self, html: str) -> list[str]:
+        """Extracts candidate PDF download links from the Tages-News page HTML.
 
-        Returns:
-            The absolute URL of the PDF, or None if not found.
-        """
-        try:
-            logger.info(f"Fetching page: {self.TAGES_NEWS_URL}")
-            response: Response = requests.get(self.TAGES_NEWS_URL)
-            response.raise_for_status()
-            soup = BeautifulSoup(response.content, "html.parser")
-
-            for a in soup.find_all("a", href=True):
-                text: str = a.text.strip()
-                href: str = a["href"]
-
-                # Check if the link text contains "Tages-News" and a date in the format DD.MM.YYYY
-                if "Tages-News" in text and any(char.isdigit() for char in text):
-                    # Further check if the href contains "media/download" or "r/"
-                    if "media%2Fdownload" in href or "media/download" in href or "r/" in href:
-                        link: str = href
-                        if not link.startswith("http"):
-                            link: str = self.BASE_URL + link
-                        logger.info(f"Found PDF link: {link}")
-                        return link
-
-            logger.warning("PDF link not found.")
-            return None
-        except Exception as e:
-            logger.error(f"Error fetching PDF URL: {e}")
-            return None
-
-    def download_pdf(self, url: str) -> io.BytesIO | None:
-        """Downloads the PDF from the given URL.
+        The static partner link (permanent) is preferred; the date-stamped
+        "Tages-News <DD.MM.YYYY>" link is kept as a fallback candidate.
 
         Args:
-            url: The URL of the PDF.
+            html: The HTML source of the Tages-News download page.
+
+        Returns:
+            A list of absolute PDF URLs to try, most preferred first. Empty if none found.
+        """
+        soup = BeautifulSoup(html, "html.parser")
+        static_links: list[str] = []
+        dated_links: list[str] = []
+
+        for a in soup.find_all("a", href=True):
+            text: str = a.text.strip()
+            href: str = a["href"]
+
+            if "media%2Fdownload" not in href and "media/download" not in href and "r/" not in href:
+                continue
+
+            if not href.startswith("http"):
+                href = self.BASE_URL + href
+
+            if "Tages-News" in text and any(char.isdigit() for char in text):
+                dated_links.append(href)
+            elif "Tages-News" in text and any(keyword in text.lower() for keyword in ("statischer", "leistungsträger")):
+                static_links.append(href)
+
+        candidates: list[str] = []
+        for link in static_links + dated_links:
+            if link not in candidates:
+                candidates.append(link)
+        return candidates
+
+    @staticmethod
+    def _is_pdf(content_type: str, body: bytes) -> bool:
+        """Checks whether a response body is a PDF document.
+
+        Args:
+            content_type: The HTTP Content-Type header value of the response.
+            body: The response body bytes.
+
+        Returns:
+            True if the body looks like a PDF, False otherwise.
+        """
+        return body[:4] == b"%PDF" or "pdf" in content_type.lower()
+
+    def download_pdf(self) -> io.BytesIO | None:
+        """Downloads the latest Tages-News PDF.
+
+        Opens a headless browser so the site's bot protection (Anubis) is
+        solved, then downloads the PDF via the browser's session.
 
         Returns:
             A BytesIO object containing the PDF data, or None on failure.
         """
         try:
-            logger.info(f"Downloading PDF from: {url}")
-            response: Response = requests.get(url)
-            response.raise_for_status()
-            return io.BytesIO(response.content)
+            logger.info(f"Downloading latest PDF from: {self.STATIC_PDF_URL}")
+
+            with sync_playwright() as p:
+                browser: Browser = p.chromium.launch(headless=True)
+                try:
+                    context: BrowserContext = browser.new_context()
+                    page = context.new_page()
+                    page.goto(self.TAGES_NEWS_URL, wait_until="networkidle", timeout=self.PAGE_TIMEOUT_MS)
+                    # Defensive: if the Anubis challenge page is still shown, reload once to finish it
+                    if "not a bot" in page.title().lower():
+                        page.reload(wait_until="networkidle", timeout=self.PAGE_TIMEOUT_MS)
+
+                    html: str = page.content()
+                    candidates: list[str] = self._find_pdf_links(html)
+                    if self.STATIC_PDF_URL and self.STATIC_PDF_URL not in candidates:
+                        candidates.insert(0, self.STATIC_PDF_URL)
+
+                    for url in candidates:
+                        response: APIResponse = context.request.get(url, timeout=self.PAGE_TIMEOUT_MS)
+                        body: bytes = response.body()
+                        if response.ok and self._is_pdf(response.headers.get("content-type", ""), body):
+                            logger.info(f"Downloaded PDF from: {url} ({len(body)} bytes)")
+                            return io.BytesIO(body)
+                        logger.warning(
+                            f"Skipping candidate that did not return a PDF: {url} (status={response.status})"
+                        )
+
+                    logger.error("Could not download a PDF from any candidate URL.")
+                    return None
+                finally:
+                    browser.close()
         except Exception as e:
             logger.error(f"Error downloading PDF: {e}")
             return None
@@ -343,18 +391,16 @@ class SkiWeatherScraper:
     def run(self) -> None:
         """Runs the scraping job."""
         logger.info("Starting scraper job...")
-        pdf_url: str | None = self.fetch_pdf_url()
-        if pdf_url:
-            pdf_file: BytesIO | None = self.download_pdf(pdf_url)
-            if pdf_file:
-                data: dict[str, str | None] | None = self.extract_weather_data(pdf_file)
-                if data:
-                    self.save_data(data)
-                    # Also copy to docs
-                    docs_path = Path("docs/weather.json")
-                    if not docs_path.parent.exists():
-                        docs_path.parent.mkdir(parents=True)
-                    shutil.copy(self.data_file, docs_path)
+        pdf_file: io.BytesIO | None = self.download_pdf()
+        if pdf_file:
+            data: dict[str, str | None] | None = self.extract_weather_data(pdf_file)
+            if data:
+                self.save_data(data)
+                # Also copy to docs
+                docs_path = Path("docs/weather.json")
+                if not docs_path.parent.exists():
+                    docs_path.parent.mkdir(parents=True)
+                shutil.copy(self.data_file, docs_path)
 
 
 if __name__ == "__main__":
