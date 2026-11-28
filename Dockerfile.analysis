@@ -13,5 +13,4 @@ COPY pyproject.toml .
 RUN uv pip install --system .
 
 COPY scripts/analyze_pdf.py .
-COPY data/tages_news.pdf .
 CMD ["python", "analyze_pdf.py"]

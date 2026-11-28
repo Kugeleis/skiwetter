@@ -1,6 +1,10 @@
+import sys
+
 import pdfplumber
 
-with pdfplumber.open("tages_news.pdf") as pdf:
+pdf_path = sys.argv[1] if len(sys.argv) > 1 else "tages_news.pdf"
+
+with pdfplumber.open(pdf_path) as pdf:
     page = pdf.pages[0]
     text = page.extract_text()
     print("--- TEXT ---")
