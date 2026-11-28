@@ -21,6 +21,7 @@ class User:
 ```
 
 Run `mypy` regularly to check type consistency:
+
 ```bash
 python -m mypy src/
 ```
@@ -29,10 +30,10 @@ python -m mypy src/
 
 `pytest` is the preferred testing framework. Write comprehensive unit and integration tests for all new features and bug fixes.
 
-*   Place test files in the `tests/` directory.
-*   Name test files `test_*.py` or `*_test.py`.
-*   Name test functions `test_*`.
-*   Use `assert` statements for assertions.
+* Place test files in the `tests/` directory.
+* Name test files `test_*.py` or `*_test.py`.
+* Name test functions `test_*`.
+* Use `assert` statements for assertions.
 
 **Example (`tests/test_example.py`):**
 
@@ -50,6 +51,7 @@ def test_some_function_handles_negative_numbers():
 ```
 
 Run tests using:
+
 ```bash
 pytest
 ```
@@ -58,11 +60,14 @@ pytest
 
 `uv` is used for dependency management. Use `uv` for installing, updating, and managing project dependencies.
 
-*   Add a new dependency:
+* Add a new dependency:
+
     ```bash
     uv add <package-name>
     ```
-*   Sync dependencies with `uv.lock`:
+
+* Sync dependencies with `uv.lock`:
+
     ```bash
     uv sync
     ```
@@ -71,17 +76,17 @@ pytest
 
 Design components to be as independent as possible. High coupling makes code harder to understand, test, and maintain.
 
-*   **Dependency Injection:** Pass dependencies into classes/functions rather than having them create or directly import them.
-*   **Clear Interfaces:** Define clear and minimal interfaces for modules and classes.
-*   **Avoid Global State:** Minimize the use of global variables.
+* **Dependency Injection:** Pass dependencies into classes/functions rather than having them create or directly import them.
+* **Clear Interfaces:** Define clear and minimal interfaces for modules and classes.
+* **Avoid Global State:** Minimize the use of global variables.
 
 ## 5. DRY (Don't Repeat Yourself) Principle
 
 Avoid duplicating code. If you find yourself writing the same logic more than once, abstract it into a reusable function, class, or module.
 
-*   **Functions/Methods:** Encapsulate common operations.
-*   **Classes:** Use inheritance or composition for shared behavior.
-*   **Utility Modules:** Create modules for common helper functions.
+* **Functions/Methods:** Encapsulate common operations.
+* **Classes:** Use inheritance or composition for shared behavior.
+* **Utility Modules:** Create modules for common helper functions.
 
 ## 6. Docstrings
 
@@ -129,35 +134,38 @@ class Calculator:
 
 ## 7. Adhere to the Zen of Python
 
-- Beautiful is better than ugly.
-- Explicit is better than implicit.
-- Simple is better than complex.
-- Complex is better than complicated.
-- Flat is better than nested.
-- Sparse is better than dense.
-- Readability counts.
-- Special cases aren't special enough to break the rules.
-- Although practicality beats purity.
-- Errors should never pass silently.
-- Unless explicitly silenced.
-- In the face of ambiguity, refuse the temptation to guess.
-- There should be one-- and preferably only one --obvious way to do it.
-- Although that way may not be obvious at first unless you're Dutch.
-- Now is better than never.
-- Although never is often better than *right* now.
-- If the implementation is hard to explain, it's a bad idea.
-- If the implementation is easy to explain, it may be a good idea.
-- Namespaces are one honking great idea -- let's do more of those!
+* Beautiful is better than ugly.
+* Explicit is better than implicit.
+* Simple is better than complex.
+* Complex is better than complicated.
+* Flat is better than nested.
+* Sparse is better than dense.
+* Readability counts.
+* Special cases aren't special enough to break the rules.
+* Although practicality beats purity.
+* Errors should never pass silently.
+* Unless explicitly silenced.
+* In the face of ambiguity, refuse the temptation to guess.
+* There should be one-- and preferably only one --obvious way to do it.
+* Although that way may not be obvious at first unless you're Dutch.
+* Now is better than never.
+* Although never is often better than *right* now.
+* If the implementation is hard to explain, it's a bad idea.
+* If the implementation is easy to explain, it may be a good idea.
+* Namespaces are one honking great idea -- let's do more of those!
 
 ## 8. Linting and Formatting
 
 This project uses `ruff` for code linting and formatting to ensure a consistent style (PEP 8) and catch common errors.
 
-*   **Linting:** Check for code quality issues:
+* **Linting:** Check for code quality issues:
+
     ```bash
     uv run ruff check .
     ```
-*   **Formatting:** Automatically format your code:
+
+* **Formatting:** Automatically format your code:
+
     ```bash
     uv run ruff format .
     ```
@@ -166,21 +174,26 @@ This project uses `ruff` for code linting and formatting to ensure a consistent 
 
 This project uses pre-commit hooks to automatically run quality checks before each commit. This ensures that no-unlinted or unformatted code is committed.
 
-*   **Installation:** Enable the hooks in your local repository:
+* **Installation:** Enable the hooks in your local repository:
+
     ```bash
     pre-commit install
     ```
+
 After installation, the defined hooks will run automatically on `git commit`.
 
 ## 10. Security Scanning
 
 Use `bandit` to find common security vulnerabilities in the codebase.
 
-*   **Run a scan:**
+* **Run a scan:**
+
     ```bash
     bandit -r .
     ```
-*   **Generate a report:** For a detailed report, you can output the results to a file.
+
+* **Generate a report:** For a detailed report, you can output the results to a file.
+
     ```bash
     bandit -r . -o bandit-report.json -f json
     ```
