@@ -39,7 +39,7 @@ jobs:
       - name: Verify scraped data
         if: github.event_name == 'schedule' && steps.date.outputs.hour == '10'
         run: python scripts/verify_data.py
-        
+
       - name: Install uv
         run: pip install uv
 

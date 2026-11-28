@@ -53,25 +53,29 @@ The dashboard will be available at `http://localhost:8000`.
 ### Production Deployment
 
 1. **Clone the repository** on your server:
+
    ```bash
    git clone <your-repo-url>
    cd skiwetter
    ```
 
 2. **Configure environment** (optional):
+
    ```bash
    # Create a .env file if you need custom settings
    echo "DATA_FILE=/data/weather.json" > .env
    ```
 
 3. **Start services**:
+
    ```bash
    docker compose up -d
    ```
 
 4. **Set up reverse proxy** (recommended for production):
-   
+
    Example Nginx configuration:
+
    ```nginx
    server {
        listen 80;
@@ -86,6 +90,7 @@ The dashboard will be available at `http://localhost:8000`.
    ```
 
 5. **Enable SSL** with Let's Encrypt:
+
    ```bash
    certbot --nginx -d skiwetter.yourdomain.com
    ```
@@ -166,6 +171,7 @@ The new schedule will be loaded automatically.
 ### Schedule Configuration Format
 
 **Interval-based schedules:**
+
 ```yaml
 schedule_name:
   interval: <number>
@@ -173,6 +179,7 @@ schedule_name:
 ```
 
 **Time-based schedules:**
+
 ```yaml
 schedule_name:
   times:
@@ -202,7 +209,7 @@ task format
 
 ### Project Structure
 
-```
+```bash
 skiwetter/
 ├── scraper/           # PDF scraping service
 │   ├── scraper.py     # Main scraper logic
@@ -245,6 +252,7 @@ task bump-major   # Bump major version (X.0.0)
 When you make changes to the code, you need to rebuild the Docker containers to see the changes in action.
 
 **Quick rebuild and restart:**
+
 ```bash
 # Rebuild and restart all services
 docker compose up -d --build
@@ -257,6 +265,7 @@ docker compose up -d --build web
 ```
 
 **View logs:**
+
 ```bash
 # All services
 docker compose logs -f
@@ -267,6 +276,7 @@ docker compose logs -f web
 ```
 
 **Stop and remove containers:**
+
 ```bash
 # Stop services
 docker compose down
@@ -276,6 +286,7 @@ docker compose down -v
 ```
 
 **Development workflow:**
+
 1. Make code changes
 2. Run tests locally: `uv run pytest`
 3. Rebuild containers: `docker compose up -d --build`
@@ -324,14 +335,17 @@ Contributions are welcome! Please:
 ## 🐛 Troubleshooting
 
 **Scraper not finding PDF:**
+
 - Check if the website structure has changed
 - Verify the URL in `scraper.py` is still correct
 
 **Web app shows "Data not available":**
+
 - Ensure the scraper has run at least once
 - Check scraper logs: `docker compose logs scraper`
 
 **Docker build fails:**
+
 - Ensure you have the latest Docker version
 - Try `docker compose build --no-cache`
 
