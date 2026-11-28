@@ -12,7 +12,7 @@ from common.helpers import get_data_file_path
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Ski Weather Dashboard")
 
@@ -20,7 +20,7 @@ app = FastAPI(title="Ski Weather Dashboard")
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
 
 # Get data file path (works both locally and in Docker)
-DATA_FILE = get_data_file_path("weather.json")
+DATA_FILE: Path = get_data_file_path("weather.json")
 
 
 def load_weather_data(file_path: Path | str) -> dict[str, Any]:
@@ -54,7 +54,7 @@ async def read_root(request: Request) -> HTMLResponse:
     Returns:
         The rendered HTML page.
     """
-    data = load_weather_data(DATA_FILE)
+    data: dict[str, Any] = load_weather_data(DATA_FILE)
     return templates.TemplateResponse(request=request, name="index.html", context={"weather": data})
 
 
@@ -65,7 +65,7 @@ async def get_data() -> JSONResponse:
     Returns:
         A JSON response containing the weather data or an error.
     """
-    data = load_weather_data(DATA_FILE)
+    data: dict[str, Any] = load_weather_data(DATA_FILE)
     if "error" in data and "scraper" not in data.get("error", ""):
         # If it's a file not found error (scraper hasn't run), return 404?
         # Actually the load_weather_data returns a dict with error key.

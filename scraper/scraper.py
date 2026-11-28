@@ -4,13 +4,17 @@ import logging
 import os
 import shutil
 import sys
+from _io import BytesIO
 from datetime import UTC, datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+from typing import Any, TextIO
 
 import pdfplumber
 import requests
 from bs4 import BeautifulSoup
+from pdfplumber.page import Page
+from requests.models import Response
 
 from common.helpers import get_data_file_path
 
@@ -32,7 +36,7 @@ def setup_logging(log_file: Path | str = data_dir / "scraper.log") -> logging.Lo
         Configured logger instance.
     """
     # Create logger
-    logger = logging.getLogger(__name__)
+    logger: logging.Logger = logging.getLogger(__name__)
     logger.setLevel(logging.INFO)
 
     # Prevent duplicate handlers if function is called multiple times
@@ -40,12 +44,12 @@ def setup_logging(log_file: Path | str = data_dir / "scraper.log") -> logging.Lo
         return logger
 
     # Create formatters
-    formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+    formatter: logging.Formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 
     # File handler with rotation (1MB max size, 1 backup file)
     log_path = Path(log_file)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    file_handler = RotatingFileHandler(
+    file_handler: RotatingFileHandler = RotatingFileHandler(
         log_path,
         maxBytes=1024 * 1024,  # 1MB
         backupCount=1,
@@ -54,7 +58,7 @@ def setup_logging(log_file: Path | str = data_dir / "scraper.log") -> logging.Lo
     file_handler.setFormatter(formatter)
 
     # Console handler for Docker/stdout
-    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler: logging.StreamHandler[TextIO | Any] = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(formatter)
 
@@ -66,7 +70,7 @@ def setup_logging(log_file: Path | str = data_dir / "scraper.log") -> logging.Lo
 
 
 # Configure logging
-logger = setup_logging()
+logger: logging.Logger = setup_logging()
 
 
 class SkiWeatherScraper:
@@ -83,7 +87,7 @@ class SkiWeatherScraper:
         Args:
             data_file: Path to save the extracted JSON data.
         """
-        self.data_file = data_file
+        self.data_file: Path | str = data_file
 
     def fetch_pdf_url(self) -> str | None:
         """Fetches the URL of the daily PDF.
@@ -93,21 +97,21 @@ class SkiWeatherScraper:
         """
         try:
             logger.info(f"Fetching page: {self.TAGES_NEWS_URL}")
-            response = requests.get(self.TAGES_NEWS_URL)
+            response: Response = requests.get(self.TAGES_NEWS_URL)
             response.raise_for_status()
             soup = BeautifulSoup(response.content, "html.parser")
 
             for a in soup.find_all("a", href=True):
-                text = a.text.strip()
-                href = a["href"]
+                text: str = a.text.strip()
+                href: str = a["href"]
 
                 # Check if the link text contains "Tages-News" and a date in the format DD.MM.YYYY
                 if "Tages-News" in text and any(char.isdigit() for char in text):
                     # Further check if the href contains "media/download" or "r/"
                     if "media%2Fdownload" in href or "media/download" in href or "r/" in href:
-                        link = href
+                        link: str = href
                         if not link.startswith("http"):
-                            link = self.BASE_URL + link
+                            link: str = self.BASE_URL + link
                         logger.info(f"Found PDF link: {link}")
                         return link
 
@@ -128,7 +132,7 @@ class SkiWeatherScraper:
         """
         try:
             logger.info(f"Downloading PDF from: {url}")
-            response = requests.get(url)
+            response: Response = requests.get(url)
             response.raise_for_status()
             return io.BytesIO(response.content)
         except Exception as e:
@@ -149,7 +153,7 @@ class SkiWeatherScraper:
                 if "," in date_str:
                     date_str = date_str.split(",")[1].strip()
 
-                parts = date_str.replace(".", "").split()  # -> ['24', 'November', '2025']
+                parts: list[str] = date_str.replace(".", "").split()  # -> ['24', 'November', '2025']
                 EXPECTED_DATE_PARTS = 3
                 if len(parts) != EXPECTED_DATE_PARTS:
                     raise ValueError("Date does not have 3 parts after splitting.")
@@ -173,7 +177,7 @@ class SkiWeatherScraper:
                     "Dezember": "12",
                 }
 
-                month = month_map.get(month_str)
+                month: str | None = month_map.get(month_str)
                 if not month:
                     raise ValueError(f"Unknown month name: {month_str}")
 
@@ -196,14 +200,14 @@ class SkiWeatherScraper:
         if "Temperatur" in cell:
             # Value might be in the next cell
             if idx + 1 < len(row) and row[idx + 1]:
-                val = row[idx + 1]
+                val: str | None = row[idx + 1]
                 assert val is not None  # Type narrowing
                 if "°C" in val:
                     data["temperature"] = val.strip()
 
             # Or in the same cell on a new line
             if data["temperature"] == "Unknown":
-                lines = cell.split("\n")
+                lines: list[str] = cell.split("\n")
                 for i, line in enumerate(lines):
                     if "Temperatur" in line and i + 1 < len(lines):
                         candidate = lines[i + 1].strip()
@@ -234,7 +238,7 @@ class SkiWeatherScraper:
                 assert val is not None  # Type narrowing
                 data["snow_depth"] = val.strip()
             else:
-                lines = cell.split("\n")
+                lines: list[str] = cell.split("\n")
                 for i, line in enumerate(lines):
                     if "durchschnittliche Schneehöhe" in line and i + 1 < len(lines):
                         data["snow_depth"] = lines[i + 1].strip()
@@ -245,7 +249,7 @@ class SkiWeatherScraper:
                 assert val is not None  # Type narrowing
                 data["snow_type"] = val.strip()
             else:
-                parts = cell.split("Schneeart:")
+                parts: list[str] = cell.split("Schneeart:")
                 if len(parts) > 1:
                     data["snow_type"] = parts[1].strip()
 
@@ -255,7 +259,7 @@ class SkiWeatherScraper:
                 assert val is not None  # Type narrowing
                 data["last_snowfall"] = val.strip()
             else:
-                parts = cell.split("letzter Schneefall:")
+                parts: list[str] = cell.split("letzter Schneefall:")
                 if len(parts) > 1:
                     data["last_snowfall"] = parts[1].strip()
 
@@ -275,8 +279,8 @@ class SkiWeatherScraper:
                     logger.error("PDF has no pages.")
                     return None
 
-                page = pdf.pages[0]
-                tables = page.extract_tables()
+                page: Page = pdf.pages[0]
+                tables: list[list[list[str | None]]] = page.extract_tables()
 
                 data: dict[str, str | None] = {
                     "date": "Unknown",
@@ -339,11 +343,11 @@ class SkiWeatherScraper:
     def run(self) -> None:
         """Runs the scraping job."""
         logger.info("Starting scraper job...")
-        pdf_url = self.fetch_pdf_url()
+        pdf_url: str | None = self.fetch_pdf_url()
         if pdf_url:
-            pdf_file = self.download_pdf(pdf_url)
+            pdf_file: BytesIO | None = self.download_pdf(pdf_url)
             if pdf_file:
-                data = self.extract_weather_data(pdf_file)
+                data: dict[str, str | None] | None = self.extract_weather_data(pdf_file)
                 if data:
                     self.save_data(data)
                     # Also copy to docs

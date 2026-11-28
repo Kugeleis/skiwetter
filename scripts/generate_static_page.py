@@ -8,20 +8,21 @@ import logging
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from jinja2.environment import Template
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 # --- Configuration ---
 # Use absolute paths to run this script from anywhere in the project
 # Get the project root directory (assuming this script is in `scripts/`)
-ROOT_DIR = Path(__file__).parent.parent
-DATA_FILE = ROOT_DIR / "data" / "weather.json"
-TEMPLATE_DIR = ROOT_DIR / "web" / "templates"
+ROOT_DIR: Path = Path(__file__).parent.parent
+DATA_FILE: Path = ROOT_DIR / "data" / "weather.json"
+TEMPLATE_DIR: Path = ROOT_DIR / "web" / "templates"
 TEMPLATE_NAME = "index.html"
-OUTPUT_DIR = ROOT_DIR / "docs"
-OUTPUT_FILE = OUTPUT_DIR / "index.html"
+OUTPUT_DIR: Path = ROOT_DIR / "docs"
+OUTPUT_FILE: Path = OUTPUT_DIR / "index.html"
 
 
 def generate_static_page():
@@ -36,10 +37,10 @@ def generate_static_page():
                 weather_data = json.load(f)
                 logger.info("Successfully loaded weather data.")
         else:
-            weather_data = {"error": "Weather data not available yet."}
+            weather_data: dict[str, str] = {"error": "Weather data not available yet."}
             logger.warning("Weather data file not found.")
     except json.JSONDecodeError as e:
-        weather_data = {"error": "Failed to decode weather data."}
+        weather_data: dict[str, str] = {"error": "Failed to decode weather data."}
         logger.error(f"Error decoding JSON: {e}")
     except Exception as e:
         weather_data = {"error": "An unexpected error occurred."}
@@ -47,7 +48,7 @@ def generate_static_page():
 
     # 2. Set up Jinja2 environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
-    template = env.get_template(TEMPLATE_NAME)
+    template: Template = env.get_template(TEMPLATE_NAME)
 
     # 3. Render the template
     try:
