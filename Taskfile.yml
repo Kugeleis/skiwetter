@@ -4,37 +4,41 @@ tasks:
   check:
     desc: Run all checks (linting, formatting check, tests)
     cmds:
-    - uv run duty check
+    - uv run ruff check .
+    - uv run ruff format --check .
+    - uv run ty check
 
   format:
     desc: Format code and fix linting issues
     cmds:
-    - uv run duty format
+    - uv run ruff check --fix .
+    - uv run ruff format .
 
   clean:
     desc: Clean up build artifacts
     cmds:
-    - uv run duty clean
+    - rm -rf .ruff_cache .pytest_cache .coverage htmlcov dist build
+    - find . -type d -name __pycache__ -exec rm -rf {} +
 
   b-p:
     desc: Bump patch version (0.0.X)
     cmds:
-    - uv run duty release part=patch
+    - uv run bump-my-version bump patch
 
   b-m:
     desc: Bump minor version (0.X.0)
     cmds:
-    - uv run duty release part=minor
+    - uv run bump-my-version bump minor
 
   b-M:
     desc: Bump major version (X.0.0)
     cmds:
-    - uv run duty release part=major
+    - uv run bump-my-version bump major
 
   dev:
     desc: Run the web server locally
     cmds:
-    - uv run duty dev
+    - uv run uvicorn web.main:app --reload
 
   generate-static:
     desc: Generate static page for GitHub Pages
