@@ -16,7 +16,7 @@ def main() -> None:
     Exits with a non-zero status code if the date in the data file
     does not match the current date.
     """
-    data_file = get_data_file_path()
+    data_file: Path = get_data_file_path()
     if not data_file.exists():
         print(f"Error: Data file not found at {data_file}")
         sys.exit(1)
