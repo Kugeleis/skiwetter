@@ -197,7 +197,7 @@ class SkiWeatherScraper:
             # Value might be in the next cell
             if idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 if "°C" in val:
                     data["temperature"] = val.strip()
 
@@ -215,13 +215,13 @@ class SkiWeatherScraper:
                 data["update_time"] = cell.split("Uhrzeit:")[1].strip()
             elif idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 data["update_time"] = val.strip()
 
         if "Wetterlage:" in cell:
             if idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 data["weather_condition"] = val.strip()
             else:
                 parts = cell.split("Wetterlage:")
@@ -231,7 +231,7 @@ class SkiWeatherScraper:
         if "durchschnittliche Schneehöhe" in cell:
             if idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 data["snow_depth"] = val.strip()
             else:
                 lines = cell.split("\n")
@@ -242,7 +242,7 @@ class SkiWeatherScraper:
         if "Schneeart:" in cell:
             if idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 data["snow_type"] = val.strip()
             else:
                 parts = cell.split("Schneeart:")
@@ -252,7 +252,7 @@ class SkiWeatherScraper:
         if "letzter Schneefall:" in cell:
             if idx + 1 < len(row) and row[idx + 1]:
                 val = row[idx + 1]
-                assert val is not None  # Type narrowing for mypy
+                assert val is not None  # Type narrowing
                 data["last_snowfall"] = val.strip()
             else:
                 parts = cell.split("letzter Schneefall:")

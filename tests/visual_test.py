@@ -32,6 +32,7 @@ def test_ski_weather_dashboard():
 
             # Wait for the date element to be updated by the script
             date_element = page.wait_for_selector("#date-value", timeout=5000)
+            assert date_element is not None, "Date element not found"
 
             # Check if the date has the correct format e.g. "Montag, 24.11.25"
             date_text = date_element.inner_text()
@@ -51,6 +52,7 @@ def test_ski_weather_dashboard():
 
             if weather_data.get("notes"):
                 notes_section = page.wait_for_selector(".notes-section", timeout=5000)
+                assert notes_section is not None, "Notes section not found"
                 assert notes_section.is_visible()
                 notes_text = notes_section.inner_text()
                 assert "anmerkungen" in notes_text.lower()
@@ -101,6 +103,7 @@ def test_mobile_layout():
 
             if weather_data.get("notes"):
                 notes_section = page.wait_for_selector(".notes-section", timeout=5000)
+                assert notes_section is not None, "Notes section not found"
                 assert notes_section.is_visible()
             else:
                 # Ensure the notes section is not present
