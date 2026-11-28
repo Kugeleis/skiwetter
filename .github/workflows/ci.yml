@@ -32,7 +32,7 @@ jobs:
           python-version: "3.15"
 
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync
 
       - name: Ruff lint
         run: uv run ruff check .

@@ -21,18 +21,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ansimarkup"
-version = "1.5.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/17/57/2ca7c2ab234a01ac778b22fed926e7a63194699b4c1695517653723ae85f/ansimarkup-1.5.0.tar.gz", hash = "sha256:96c65d75bbed07d3dcbda8dbede8c2252c984f90d0ca07434b88a6bbf345fad3", size = 13959, upload-time = "2021-01-27T15:37:21.526Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/09/3ad81e40d752ef51a9a8c320c9385de0d98a4dad68c0e4f793befc610f56/ansimarkup-1.5.0-py2.py3-none-any.whl", hash = "sha256:3146ca74af5f69e48a9c3d41b31085c0d6378f803edeb364856d37c11a684acf", size = 11124, upload-time = "2021-01-27T15:37:20.308Z" },
-]
-
-[[package]]
 name = "anyio"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -253,32 +241,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/10/bf/8d6ebc7dded797bd0f0160d52188021211f011a2b164ef0ae1dac4587465/cryptography-50.0.2-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:7a8701d6b584d76e909e3d305b7d126b41439876a5aaf76cddc67fc230eafa2e", size = 4897738, upload-time = "2026-09-30T15:29:43.106Z" },
     { url = "https://files.pythonhosted.org/packages/d4/aa/f3f6e0de7e6253b8baa8b2d8fb9d50924fa75cee3d4624bd4bc1208ee923/cryptography-50.0.2-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:ce47f66801c20ec6c6632453bb5960fe38939e9306970b48b3a5a26de7745d94", size = 5058280, upload-time = "2026-09-30T15:29:44.827Z" },
     { url = "https://files.pythonhosted.org/packages/f6/b6/a1faf3a27ae9405fb34b1713cc73b2d8a26b04d5c561578fa2e6ef3e5bb9/cryptography-50.0.2-cp39-abi3-win_amd64.whl", hash = "sha256:4e81d95e5bafc2d6e34e4bed780e53e4d5b9a2f928573428aa4d35fbec1eb0de", size = 3854095, upload-time = "2026-09-30T15:29:46.782Z" },
-]
-
-[[package]]
-name = "duty"
-version = "1.10.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "failprint" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/50/67/fa79eea27ca6344a67f012632613e83be6ba5c6b6731e46b9e280bc65da2/duty-1.10.1.tar.gz", hash = "sha256:5d40bc4baf1d9375ba4f7456eceb510f35152aae2992ef54f7718d71dc6f7f4e", size = 146803, upload-time = "2026-10-06T08:51:47.687Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/30/0edc73a333dc738842e99ed4d8604a49603169853cc01211e242848e3b27/duty-1.10.1-py3-none-any.whl", hash = "sha256:1d0c30fc9d9489f3b519aacd5062104ac9fe9f186574e7099941d5b4452e778f", size = 170827, upload-time = "2026-10-06T08:51:46.093Z" },
-]
-
-[[package]]
-name = "failprint"
-version = "1.1.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "ansimarkup" },
-    { name = "jinja2" },
-    { name = "ptyprocess", marker = "sys_platform != 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/80/8d/f0687a2f62726b52db0785d9b7b4854344d35d5a5ecab01774701a320879/failprint-1.1.1.tar.gz", hash = "sha256:05e8d7e0484379e34bf35665789199537b32e79ef5a474de5463ed1ee451ddba", size = 52712, upload-time = "2026-10-06T08:52:01.734Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/12/e13177affa0140b9651069a011e10ae9cd45c3f2f3a29a339239bf824531/failprint-1.1.1-py3-none-any.whl", hash = "sha256:7fd282942e4b43d05d3d68b35c57e7f415a7989490d9b8396b0bd0cea25b1bcb", size = 31780, upload-time = "2026-10-06T08:52:00.607Z" },
 ]
 
 [[package]]
@@ -614,15 +576,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ptyprocess"
-version = "0.7.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/20/e5/16ff212c1e452235a90aeb09066144d0c5a6a8c0834397e03f5224495c4e/ptyprocess-0.7.0.tar.gz", hash = "sha256:5c5d0a3b48ceee0b48485e0c26037c0acd7d29765ca3fbb5cb3831d347423220", size = 70762, upload-time = "2020-12-28T15:15:30.155Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/a6/858897256d0deac81a172289110f31629fc4cee19b6f01283303e18c8db3/ptyprocess-0.7.0-py2.py3-none-any.whl", hash = "sha256:4b41f3967fce3af57cc7e94b888626c18bf37a083e3651ca8feeb66d492fef35", size = 13993, upload-time = "2020-12-28T15:15:28.35Z" },
-]
-
-[[package]]
 name = "pycparser"
 version = "3.12"
 source = { registry = "https://pypi.org/simple" }
@@ -858,18 +811,9 @@ dependencies = [
     { name = "uvicorn" },
 ]
 
-[package.optional-dependencies]
-dev = [
-    { name = "playwright" },
-    { name = "pytest" },
-    { name = "types-beautifulsoup4" },
-    { name = "types-requests" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "bump-my-version" },
-    { name = "duty" },
     { name = "httpx" },
     { name = "playwright" },
     { name = "pytest" },
@@ -886,19 +830,13 @@ requires-dist = [
     { name = "fastapi" },
     { name = "jinja2" },
     { name = "pdfplumber" },
-    { name = "playwright", marker = "extra == 'dev'" },
-    { name = "pytest", marker = "extra == 'dev'" },
     { name = "requests" },
-    { name = "types-beautifulsoup4", marker = "extra == 'dev'" },
-    { name = "types-requests", marker = "extra == 'dev'" },
     { name = "uvicorn" },
 ]
-provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "bump-my-version", specifier = ">=1.2.4" },
-    { name = "duty", specifier = ">=1.6.3" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "playwright", specifier = ">=1.56.0" },
     { name = "pytest", specifier = ">=9.0.1" },
