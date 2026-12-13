@@ -45,27 +45,27 @@ jobs:
         run: echo "Today's scrape has already succeeded; skipping scraper and deployment."
 
       - name: Checkout repository
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: &run-scrape github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v4
 
       - name: Install uv
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         uses: astral-sh/setup-uv@v5
 
       - name: Install Python environment
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         run: uv sync
 
       - name: Install Playwright Chromium
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         run: uv run playwright install --with-deps chromium
 
       - name: Run scraper
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         run: uv run python -m scraper.scraper
 
       - name: Validate scraped output
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         run: |
           test -s data/weather.json || {
             echo "Error: scraper did not produce non-empty data/weather.json"
@@ -78,22 +78,22 @@ jobs:
         run: python scripts/verify_data.py
 
       - name: Generate static page
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         run: uv run python scripts/generate_static_page.py
 
       - name: Setup Pages
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload docs directory
           path: 'docs'
 
       - name: Deploy to GitHub Pages
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        if: *run-scrape
         id: deployment
         uses: actions/deploy-pages@v4
 
