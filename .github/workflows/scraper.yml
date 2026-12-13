@@ -26,40 +26,82 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Capture current UTC date and hour
+        id: meta
+        run: |
+          echo "date=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+          echo "hour=$(date -u +'%H')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore daily scrape marker
+        id: daily-cache
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .scrape-done
+          key: scrape-done-${{ steps.meta.outputs.date }}
+
+      - name: Skip already-completed scheduled scrape
+        if: github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit == 'true'
+        run: echo "Today's scrape has already succeeded; skipping scraper and deployment."
+
       - name: Checkout repository
-        uses: actions/checkout@v3
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
 
       - name: Run scraper
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         run: docker compose run --rm scraper
 
-      - name: Get current hour (UTC)
-        id: date
-        run: echo "hour=$(date -u +'%H')" >> $GITHUB_OUTPUT
+      - name: Validate scraped output
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        run: |
+          test -s data/weather.json || {
+            echo "Error: scraper did not produce non-empty data/weather.json"
+            exit 1
+          }
+          python -m json.tool data/weather.json > /dev/null
 
       - name: Verify scraped data
-        if: github.event_name == 'schedule' && steps.date.outputs.hour == '10'
+        if: github.event_name == 'schedule' && steps.meta.outputs.hour == '10' && steps.daily-cache.outputs.cache-hit != 'true'
         run: python scripts/verify_data.py
 
       - name: Install uv
-        run: pip install uv
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v5
 
       - name: Install Python environment
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         run: uv sync
 
       - name: Generate static page
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         run: |
           # The Taskfile is not available in the docker image, so we run the script directly
           uv run python scripts/generate_static_page.py
 
       - name: Setup Pages
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload docs directory
           path: 'docs'
 
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Save daily scrape marker
+        if: success() && github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit != 'true'
+        run: date -u +'%Y-%m-%dT%H:%M:%SZ' > .scrape-done
+
+      - name: Cache successful scheduled scrape
+        if: success() && github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .scrape-done
+          key: scrape-done-${{ steps.meta.outputs.date }}
