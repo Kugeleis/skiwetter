@@ -2,108 +2,72 @@ name: Scrape and Deploy
 
 on:
   schedule:
-    # Run every 10 minutes between 7 and 11 AM CET (6-10 UTC), off the hour
-    - cron: '3-59/10 6-10 * * *'
+    - cron: '3-59/10 6-10 * * *'  # every 10 min, 7-11 AM CET
   workflow_dispatch:
   push:
-    branches: ["main"]
+    branches: [main]
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  scrape-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.cache.outputs.cache-hit == 'true' }}
+      date: ${{ steps.meta.outputs.date }}
     steps:
-      - name: Capture current UTC date and hour
-        id: meta
-        run: |
-          echo "date=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
-          echo "hour=$(date -u +'%H')" >> "$GITHUB_OUTPUT"
-
-      - name: Restore daily scrape marker
-        id: daily-cache
+      - id: meta
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - id: cache
         if: github.event_name == 'schedule'
         uses: actions/cache/restore@v4
         with:
           path: .scrape-done
           key: scrape-done-${{ steps.meta.outputs.date }}
+          lookup-only: true
 
-      - name: Skip already-completed scheduled scrape
-        if: github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit == 'true'
-        run: echo "Today's scrape has already succeeded; skipping scraper and deployment."
+  scrape-and-deploy:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run python -m scraper.scraper
 
-      - name: Checkout repository
-        if: &run-scrape github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        if: *run-scrape
-        uses: astral-sh/setup-uv@v5
-
-      - name: Install Python environment
-        if: *run-scrape
-        run: uv sync
-
-      - name: Install Playwright Chromium
-        if: *run-scrape
-        run: uv run playwright install --with-deps chromium
-
-      - name: Run scraper
-        if: *run-scrape
-        run: uv run python -m scraper.scraper
-
-      - name: Validate scraped output
-        if: *run-scrape
+      - name: Validate and verify output
         run: |
-          test -s data/weather.json || {
-            echo "Error: scraper did not produce non-empty data/weather.json"
-            exit 1
-          }
+          test -s data/weather.json
           python -m json.tool data/weather.json > /dev/null
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" = "10" ]; then
+            python scripts/verify_data.py
+          fi
 
-      - name: Verify scraped data
-        if: github.event_name == 'schedule' && steps.meta.outputs.hour == '10' && steps.daily-cache.outputs.cache-hit != 'true'
-        run: python scripts/verify_data.py
-
-      - name: Generate static page
-        if: *run-scrape
-        run: uv run python scripts/generate_static_page.py
-
-      - name: Setup Pages
-        if: *run-scrape
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        if: *run-scrape
-        uses: actions/upload-pages-artifact@v3
+      - run: uv run python scripts/generate_static_page.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          # Upload docs directory
-          path: 'docs'
-
-      - name: Deploy to GitHub Pages
-        if: *run-scrape
-        id: deployment
+          path: docs
+      - id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Save daily scrape marker
-        if: success() && github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit != 'true'
-        run: date -u +'%Y-%m-%dT%H:%M:%SZ' > .scrape-done
-
-      - name: Cache successful scheduled scrape
-        if: success() && github.event_name == 'schedule' && steps.daily-cache.outputs.cache-hit != 'true'
+      - name: Mark today's scrape as done
+        if: github.event_name == 'schedule'
+        run: date -u +%FT%TZ > .scrape-done
+      - if: github.event_name == 'schedule'
         uses: actions/cache/save@v4
         with:
           path: .scrape-done
-          key: scrape-done-${{ steps.meta.outputs.date }}
+          key: scrape-done-${{ needs.check.outputs.date }}
