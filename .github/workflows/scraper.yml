@@ -48,9 +48,21 @@ jobs:
         if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v4
 
+      - name: Install uv
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python environment
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        run: uv sync
+
+      - name: Install Playwright Chromium
+        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
+        run: uv run playwright install --with-deps chromium
+
       - name: Run scraper
         if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
-        run: docker compose run --rm scraper
+        run: uv run python -m scraper.scraper
 
       - name: Validate scraped output
         if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
@@ -65,19 +77,9 @@ jobs:
         if: github.event_name == 'schedule' && steps.meta.outputs.hour == '10' && steps.daily-cache.outputs.cache-hit != 'true'
         run: python scripts/verify_data.py
 
-      - name: Install uv
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
-        uses: astral-sh/setup-uv@v5
-
-      - name: Install Python environment
-        if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
-        run: uv sync
-
       - name: Generate static page
         if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
-        run: |
-          # The Taskfile is not available in the docker image, so we run the script directly
-          uv run python scripts/generate_static_page.py
+        run: uv run python scripts/generate_static_page.py
 
       - name: Setup Pages
         if: github.event_name != 'schedule' || steps.daily-cache.outputs.cache-hit != 'true'
