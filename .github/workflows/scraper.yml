@@ -5,6 +5,8 @@ on:
     - cron: '3-59/10 7-10 * * *'  # every 10 min, 07:03–10:53 German time
       timezone: 'Europe/Berlin'
   workflow_dispatch:
+  repository_dispatch:
+    types: [scraper]
   push:
     branches: [main]
 

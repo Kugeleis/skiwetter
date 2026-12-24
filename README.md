@@ -53,6 +53,21 @@ specific_times:
 
 Apply: `docker compose restart scraper`.
 
+### Trigger from an external service
+
+Send an authenticated GitHub `repository_dispatch` event to start the same scrape-and-deploy workflow:
+
+```bash
+curl --fail-with-body --request POST \
+  --header "Accept: application/vnd.github+json" \
+  --header "Authorization: Bearer $GITHUB_TOKEN" \
+  --header "X-GitHub-Api-Version: 2022-11-28" \
+  https://api.github.com/repos/Kugeleis/skiwetter/dispatches \
+  --data '{"event_type":"scraper"}'
+```
+
+Set `GITHUB_TOKEN` to a fine-grained token with **Contents: write** permission for this repository. Keep the token secret; the event runs the workflow on the default branch.
+
 ## 🛠️ Development
 
 ```bash
