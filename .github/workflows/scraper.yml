@@ -50,6 +50,24 @@ jobs:
       - run: uv run playwright install --with-deps chromium
       - run: uv run python -m scraper.scraper
 
+      - name: Validate Zinnwald output when available
+        run: |
+          if [ -f data/zinnwald_weather.json ]; then
+            python -m json.tool data/zinnwald_weather.json > /dev/null
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("data/zinnwald_weather.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if not data.get("source") or not data.get("fetched_at"):
+              raise SystemExit("Zinnwald data is missing source or fetched_at")
+          print("Zinnwald data validation successful.")
+          PY
+          else
+            echo "Zinnwald data not available; Altenberg deployment will continue."
+          fi
+
       - name: Validate and verify output
         run: |
           test -s data/weather.json

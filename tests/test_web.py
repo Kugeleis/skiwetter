@@ -52,3 +52,28 @@ def test_api_data_not_found():
         response = client.get("/api/data")
         assert response.status_code == 200  # noqa: PLR2004
         assert "Weather data not available yet" in response.json()["error"]
+
+
+def test_api_zinnwald_success():
+    mock_data = '{"temperature": "-5 °C", "fetched_at": "2026-12-25T19:00:00+00:00"}'
+    with patch("pathlib.Path.exists", return_value=True):
+        with patch("builtins.open", mock_open(read_data=mock_data)):
+            with patch(
+                "json.load",
+                return_value={
+                    "temperature": "-5 °C",
+                    "fetched_at": "2026-12-25T19:00:00+00:00",
+                },
+            ):
+                response = client.get("/api/zinnwald")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.json()["temperature"] == "-5 °C"
+
+
+def test_api_zinnwald_not_found():
+    with patch("pathlib.Path.exists", return_value=False):
+        response = client.get("/api/zinnwald")
+
+    assert response.status_code == 404  # noqa: PLR2004
+    assert "Zinnwald" in response.json()["error"] or "zinnwald" in response.json()["error"]

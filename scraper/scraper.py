@@ -19,6 +19,7 @@ from playwright.sync_api._generated import APIResponse, Browser, BrowserContext
 # (e.g. `uv run scraper/scraper.py`) rather than as a module from the project root.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from common.helpers import get_data_file_path
+from scraper.zinnwald_scraper import ZinnwaldScraper
 
 # Get the data directory using the common helper function.
 # This ensures consistency between local and Docker environments.
@@ -409,3 +410,4 @@ class SkiWeatherScraper:
 if __name__ == "__main__":
     scraper = SkiWeatherScraper()
     scraper.run()
+    ZinnwaldScraper().run()

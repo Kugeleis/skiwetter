@@ -9,6 +9,7 @@ Automatically fetch the resort's PDF report, parse key metrics, and serve fresh 
 ## ✨ Features
 
 - Automated PDF scraping & extraction
+- Independent Zinnwald page scraping with last-known-good data preservation
 - Glassmorphism UI, real-time display
 - Fully Dockerized (scraper, web, analysis)
 - Animated snowflakes
