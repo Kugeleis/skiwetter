@@ -31,7 +31,7 @@ def test_ski_weather_dashboard():
             page.goto("http://localhost:8000", wait_until="networkidle")
 
             # Wait for the date element to be updated by the script
-            date_element = page.wait_for_selector("#date-value", timeout=5000)
+            date_element = page.wait_for_selector(".date-value", timeout=5000)
             assert date_element is not None, "Date element not found"
 
             # Check if the date has the correct format e.g. "Montag, 24.11.25"
@@ -51,15 +51,13 @@ def test_ski_weather_dashboard():
                 weather_data = json.load(f)
 
             if weather_data.get("notes"):
-                notes_section = page.wait_for_selector(".notes-section", timeout=5000)
-                assert notes_section is not None, "Notes section not found"
-                assert notes_section.is_visible()
-                notes_text = notes_section.inner_text()
-                assert "anmerkungen" in notes_text.lower()
+                notes_row = page.locator(".conditions-table tbody tr").filter(has_text="Anmerkungen")
+                assert notes_row.is_visible()
+                notes_text = notes_row.inner_text()
                 assert weather_data["notes"] in notes_text
             else:
-                # Ensure the notes section is not present
-                assert not page.is_visible(".notes-section")
+                notes_row = page.locator(".conditions-table tbody tr").filter(has_text="Anmerkungen")
+                assert notes_row.locator("td").all_inner_texts() == ["", ""]
 
             # Take a screenshot
             os.makedirs("screenshots", exist_ok=True)
@@ -95,19 +93,19 @@ def test_mobile_layout():
             page.goto("http://localhost:8000", wait_until="networkidle")
 
             # Wait for the date element to be updated by the script
-            page.wait_for_selector("#date-value", timeout=5000)
+            page.wait_for_selector(".date-value", timeout=5000)
 
             # Check if notes exist in the data and verify the UI accordingly
             with open("data/weather.json") as f:
                 weather_data = json.load(f)
 
             if weather_data.get("notes"):
-                notes_section = page.wait_for_selector(".notes-section", timeout=5000)
-                assert notes_section is not None, "Notes section not found"
-                assert notes_section.is_visible()
+                notes_row = page.locator(".conditions-table tbody tr").filter(has_text="Anmerkungen")
+                assert notes_row.is_visible()
+                assert weather_data["notes"] in notes_row.inner_text()
             else:
-                # Ensure the notes section is not present
-                assert not page.is_visible(".notes-section")
+                notes_row = page.locator(".conditions-table tbody tr").filter(has_text="Anmerkungen")
+                assert notes_row.locator("td").all_inner_texts() == ["", ""]
 
             # Take a screenshot
             os.makedirs("screenshots", exist_ok=True)
