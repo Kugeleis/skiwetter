@@ -1,7 +1,9 @@
 from unittest.mock import mock_open, patch
 
 from bs4 import BeautifulSoup
+from bs4.element import ResultSet, Tag
 from fastapi.testclient import TestClient
+from httpx2._models import Response
 
 from web.main import app
 
@@ -10,7 +12,7 @@ client = TestClient(app)
 
 def test_read_root_no_data():
     with patch("pathlib.Path.exists", return_value=False):
-        response = client.get("/")
+        response: Response = client.get("/")
         assert response.status_code == 200  # noqa: PLR2004
         assert "Weather data not available yet" in response.text
 
@@ -82,7 +84,7 @@ def test_api_zinnwald_not_found():
 
 
 def test_dashboard_renders_all_zinnwald_fields_independently():
-    zinnwald = {
+    zinnwald: dict[str, str] = {
         "date_time": "26.12.2026, 8.00",
         "weather_condition": "Sprühregen, Nebel, schwachwindig",
         "temperature": "6 °C",
@@ -99,7 +101,7 @@ def test_dashboard_renders_all_zinnwald_fields_independently():
             zinnwald,
         ],
     ):
-        response = client.get("/")
+        response: Response = client.get("/")
 
     assert response.status_code == 200  # noqa: PLR2004
     for value in zinnwald.values():
@@ -130,19 +132,21 @@ def test_dashboard_combines_both_resorts_in_one_comparison_table():
         "fetched_at": "2026-12-26T07:00:00+00:00",
     }
     with patch("web.main.load_weather_data", side_effect=[weather, zinnwald]):
-        response = client.get("/")
+        response: Response = client.get("/")
 
     assert response.status_code == 200  # noqa: PLR2004
     soup = BeautifulSoup(response.text, "html.parser")
-    tables = soup.select("table.conditions-table")
+    tables: ResultSet[Tag] = soup.select("table.conditions-table")
     assert len(tables) == 1
-    table = tables[0]
+    table: Tag = tables[0]
     assert [header.get_text(strip=True) for header in table.select("thead th")] == [
-        "Information",
+        "Ort",
         "Altenberg",
         "Zinnwald",
     ]
-    rows = {row.th.get_text(strip=True): row.find_all("td") for row in table.select("tbody tr")}
+    rows: dict[str, list[Tag]] = {
+        row.th.get_text(strip=True): row.find_all("td") for row in table.select("tbody tr") if row.th
+    }
     assert rows["Schneehöhe"][0].get_text(strip=True) == "ca. 9 cm"
     assert rows["Schneehöhe"][1].get_text(strip=True) == "ca. 9 cm"
     assert rows["Schneeart / -verhältnisse"][0].get_text(strip=True) == "Nassschnee"
