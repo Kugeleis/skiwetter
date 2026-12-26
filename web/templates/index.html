@@ -5,9 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skiwetter Altenberg</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/milligram@1.4.1/dist/milligram.min.css">
     <link rel="stylesheet" href="static/style.css">
 </head>
 
@@ -25,124 +23,76 @@
         <div class="snowflake">❄</div>
     </div>
 
-    <div class="container">
-        <main class="dashboard-grid">
-        <div class="glass-card">
-            <h1>Altenberg</h1>
-            {% if weather.error %}
-            <div class="error-message">
-                {{ weather.error }}
-            </div>
-            {% else %}
-            <div class="grid">
-                <div class="stat-item">
-                    <div class="stat-label">Datum</div>
-                    <div id="date-value" class="stat-value">{{ weather.date }}</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Temperatur</div>
-                    <div class="stat-value">{{ weather.temperature }}</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Wetterlage</div>
-                    <div class="stat-value">{{ weather.weather_condition }}</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Schneehöhe</div>
-                    <div class="stat-value">{{ weather.snow_depth }}</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Schneeart</div>
-                    <div class="stat-value">{{ weather.snow_type }}</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">Letzter Schneefall</div>
-                    <div class="stat-value">{{ weather.last_snowfall }}</div>
-                </div>
+    <main class="container dashboard-container">
+        <div class="row resort-row">
+            <section class="column column-50 resort-column" aria-labelledby="altenberg-heading">
+                <h2 id="altenberg-heading">Altenberg</h2>
+                {% if weather.error %}
+                <p class="error-message" role="alert">{{ weather.error }}</p>
+                {% else %}
+                <table class="conditions-table">
+                    <tbody>
+                        <tr><td>Datum</td><td id="date-value">{{ weather.date }}</td></tr>
+                        <tr><td>Temperatur</td><td>{{ weather.temperature }}</td></tr>
+                        <tr><td>Wetterlage</td><td>{{ weather.weather_condition }}</td></tr>
+                        <tr><td>Schneehöhe</td><td>{{ weather.snow_depth }}</td></tr>
+                        <tr><td>Schneeart</td><td>{{ weather.snow_type }}</td></tr>
+                        <tr><td>Letzter Schneefall</td><td>{{ weather.last_snowfall }}</td></tr>
+                    </tbody>
+                </table>
                 {% if weather.notes %}
-                <div class="notes-section">
-                    <div class="notes-label">Anmerkungen</div>
-                    <div class="notes-text">{{ weather.notes }}</div>
-                </div>
+                <p class="notes"><strong>Anmerkungen:</strong> {{ weather.notes }}</p>
                 {% endif %}
-            </div>
-            <div id="last-updated" class="footer">
-                Abgerufen am <span class="datetime-format">{{ weather.fetched_at }}</span>
-                <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
-            </div>
-            {% endif %}
-        </div>
+                <p id="last-updated" class="footer">
+                    Abgerufen am <span class="datetime-format">{{ weather.fetched_at }}</span><br>
+                    <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/"
+                        target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
+                </p>
+                {% endif %}
+            </section>
 
-        <div class="glass-card">
-            <h1>Zinnwald</h1>
-            {% if zinnwald.error %}
-            <div class="error-message">
-                {{ zinnwald.error }}
-            </div>
-            {% else %}
-            <div class="grid zinnwald-grid">
-                {% if zinnwald.date_time %}
-                <div class="stat-item">
-                    <div class="stat-label">Datum / Uhrzeit</div>
-                    <div class="stat-value">{{ zinnwald.date_time }}</div>
-                </div>
-                {% endif %}
-                {% if zinnwald.weather_condition %}
-                <div class="stat-item">
-                    <div class="stat-label">Wetterlage</div>
-                    <div class="stat-value">{{ zinnwald.weather_condition }}</div>
-                </div>
-                {% endif %}
-                {% if zinnwald.temperature %}
-                <div class="stat-item">
-                    <div class="stat-label">Temperatur</div>
-                    <div class="stat-value">{{ zinnwald.temperature }}</div>
-                </div>
-                {% endif %}
-                {% if zinnwald.snow_conditions %}
-                <div class="stat-item">
-                    <div class="stat-label">Schneeverhältnisse</div>
-                    <div class="stat-value">{{ zinnwald.snow_conditions }}</div>
-                </div>
-                {% endif %}
-                {% if zinnwald.snow_depth %}
-                <div class="stat-item">
-                    <div class="stat-label">Schneehöhe</div>
-                    <div class="stat-value">{{ zinnwald.snow_depth }}</div>
-                </div>
-                {% endif %}
-                {% if zinnwald.trail_conditions %}
-                <div class="stat-item">
-                    <div class="stat-label">Loipenbeschaffenheit</div>
-                    <div class="stat-value">{{ zinnwald.trail_conditions }}</div>
-                </div>
-                {% endif %}
+            <section class="column column-50 resort-column" aria-labelledby="zinnwald-heading">
+                <h2 id="zinnwald-heading">Zinnwald</h2>
+                {% if zinnwald.error %}
+                <p class="error-message" role="alert">{{ zinnwald.error }}</p>
+                {% else %}
+                <table class="conditions-table">
+                    <tbody>
+                        {% if zinnwald.date_time %}<tr><td>Datum / Uhrzeit</td><td>{{ zinnwald.date_time }}</td></tr>{% endif %}
+                        {% if zinnwald.weather_condition %}<tr><td>Wetterlage</td><td>{{ zinnwald.weather_condition }}</td></tr>{% endif %}
+                        {% if zinnwald.temperature %}<tr><td>Temperatur</td><td>{{ zinnwald.temperature }}</td></tr>{% endif %}
+                        {% if zinnwald.snow_conditions %}<tr><td>Schneeverhältnisse</td><td>{{ zinnwald.snow_conditions }}</td></tr>{% endif %}
+                        {% if zinnwald.snow_depth %}<tr><td>Schneehöhe</td><td>{{ zinnwald.snow_depth }}</td></tr>{% endif %}
+                        {% if zinnwald.trail_conditions %}<tr><td>Loipenbeschaffenheit</td><td>{{ zinnwald.trail_conditions }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
                 {% if zinnwald.notes %}
-                <div class="notes-section">
-                    <div class="notes-label">Anmerkungen</div>
-                    <div class="notes-text">{{ zinnwald.notes }}</div>
-                </div>
+                <p class="notes"><strong>Anmerkungen:</strong> {{ zinnwald.notes }}</p>
                 {% endif %}
-            </div>
-            <div id="last-fetched" class="footer">
-                Abgerufen am <span class="datetime-format">{{ zinnwald.fetched_at }}</span>
-                <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
-            </div>
-            {% endif %}
+                <p id="last-fetched" class="footer">
+                    Abgerufen am <span class="datetime-format">{{ zinnwald.fetched_at }}</span><br>
+                    <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
+                </p>
+                {% endif %}
+            </section>
         </div>
 
-        <div class="glass-card webcam-container">
-            <iframe class="webcam-iframe"
-                src="https://g0.ipcamlive.com/player/player.php?alias=62275e7c7f474&autoplay=1&mute=1"
-                allowfullscreen></iframe>
-            <div class="webcam-links">
-                <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Webcam Zinnwald</a>
-                <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank"
-                    rel="noopener noreferrer">Webcams Altenberg</a>
+        <section class="row webcam-row" aria-labelledby="webcam-heading">
+            <div class="column webcam-container">
+                <h2 id="webcam-heading">Webcam</h2>
+                <iframe class="webcam-iframe"
+                    src="https://g0.ipcamlive.com/player/player.php?alias=62275e7c7f474&autoplay=1&mute=1"
+                    title="Webcam Zinnwald" allowfullscreen></iframe>
+                <nav class="webcam-links" aria-label="Weitere Webcams">
+                    <a class="button button-outline" href="https://zinnwald.de/webcam-2/"
+                        target="_blank" rel="noopener noreferrer">Zinnwald</a>
+                    <a class="button button-outline"
+                        href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/"
+                        target="_blank" rel="noopener noreferrer">Altenberg</a>
+                </nav>
             </div>
-        </div>
-        </main>
-    </div>
+        </section>
+    </main>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Function to format the date as "Wochentag, DD.MM.YY"

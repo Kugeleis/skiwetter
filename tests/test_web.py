@@ -28,6 +28,7 @@ def test_read_root_with_data():
                 # Check for the main data points
                 assert "2025-11-22" in response.text
                 assert "-5°C" in response.text
+                assert "milligram@1.4.1/dist/milligram.min.css" in response.text
 
                 # Check that the ISO timestamp is in the HTML
                 assert "2025-11-22T12:30:00+00:00" in response.text

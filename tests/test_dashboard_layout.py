@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -8,16 +9,31 @@ from web.main import app
 
 client = TestClient(app)
 HTTP_STATUS_OK = 200
+SNOWFLAKE_COUNT = 10
 
 STYLESHEET_TAG = '<link rel="stylesheet" href="static/style.css">'
+MILLIGRAM_STYLESHEET_TAG = (
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/milligram@1.4.1/dist/milligram.min.css">'
+)
+MILLIGRAM_LAYOUT_CSS = """
+    html { font-size: 62.5%; box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: inherit; }
+    body { font-size: 1.6rem; line-height: 1.6; margin: 0; }
+    .container { margin: 0 auto; max-width: 112rem; padding: 0 2rem; width: 100%; }
+    .row { display: flex; flex-direction: column; padding: 0; width: 100%; }
+    .row .column { flex: 1 1 auto; max-width: 100%; padding: 0 1rem; width: 100%; }
+    @media (min-width: 40rem) {
+        .row { flex-direction: row; margin-left: -1rem; width: calc(100% + 2rem); }
+        .row .column-50 { flex: 0 0 50%; max-width: 50%; }
+    }
+"""
 
 
 def _inline_stylesheet(html: str) -> str:
-    """Replace the external stylesheet link with inline CSS.
+    """Inline dashboard styles and the Milligram grid contract.
 
-    The page is loaded via ``set_content`` (no HTTP server), so a relative
-    stylesheet link would never resolve. Inlining keeps the layout test
-    self-contained.
+    The page is loaded via ``set_content`` without network access, so replace
+    both stylesheet links with inline CSS to keep the layout test self-contained.
 
     Args:
         html: The rendered HTML page.
@@ -27,6 +43,7 @@ def _inline_stylesheet(html: str) -> str:
     """
     css_path = Path(__file__).parent.parent / "web" / "static" / "style.css"
     css = css_path.read_text()
+    html = html.replace(MILLIGRAM_STYLESHEET_TAG, f"<style>{MILLIGRAM_LAYOUT_CSS}</style>")
     return html.replace(STYLESHEET_TAG, f"<style>{css}</style>")
 
 
@@ -62,7 +79,10 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
     """Both resort panels and webcam fit on a modern phone without scrolling."""
     html = _dashboard_html()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(
+            executable_path=os.environ.get("BROWSER_PATH"),
+            headless=True,
+        )
         page = browser.new_page(viewport={"width": 390, "height": 844})
         page.route("https://**/*", lambda route: route.abort())
         page.set_content(html, wait_until="domcontentloaded")
@@ -77,20 +97,28 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
                     documentHeight: document.documentElement.scrollHeight,
                     viewportHeight: window.innerHeight,
                     viewportWidth: window.innerWidth,
+                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
                     container: bounds('.container'),
-                    altenberg: bounds('.dashboard-grid > .glass-card:nth-child(1)'),
-                    zinnwald: bounds('.dashboard-grid > .glass-card:nth-child(2)'),
+                    altenberg: bounds('#altenberg-heading'),
+                    zinnwald: bounds('#zinnwald-heading'),
                     webcam: bounds('.webcam-container')
                 };
             }"""
         )
         assert mobile_layout["documentHeight"] <= mobile_layout["viewportHeight"]
+        assert mobile_layout["noHorizontalOverflow"]
         assert mobile_layout["container"]["width"] >= mobile_layout["viewportWidth"] - 2
         assert mobile_layout["altenberg"]["top"] < mobile_layout["webcam"]["bottom"]
         assert mobile_layout["zinnwald"]["top"] < mobile_layout["webcam"]["bottom"]
-        assert page.get_by_text("Altenberg", exact=True).is_visible()
-        assert page.get_by_text("Zinnwald", exact=True).is_visible()
+        assert page.locator("#altenberg-heading").is_visible()
+        assert page.locator("#zinnwald-heading").is_visible()
+        assert page.locator("#last-updated").is_visible()
+        assert page.locator("#last-fetched").is_visible()
         assert page.locator(".webcam-iframe").is_visible()
+        assert page.locator(".snowflake").count() == SNOWFLAKE_COUNT
+        assert "snowflakes-fall" in page.locator(".snowflake").first.evaluate(
+            "element => getComputedStyle(element).animationName"
+        )
 
         page.set_viewport_size({"width": 1440, "height": 900})
         desktop_layout = page.evaluate(
@@ -98,10 +126,10 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
                 const container = document.querySelector('.container')
                     .getBoundingClientRect();
                 const altenberg = document.querySelector(
-                    '.dashboard-grid > .glass-card:nth-child(1)'
+                    '#altenberg-heading'
                 ).getBoundingClientRect();
                 const zinnwald = document.querySelector(
-                    '.dashboard-grid > .glass-card:nth-child(2)'
+                    '#zinnwald-heading'
                 ).getBoundingClientRect();
                 return {
                     containerWidth: container.width,

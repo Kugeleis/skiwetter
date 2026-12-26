@@ -3,7 +3,7 @@
 [![CI](https://github.com/Kugeleis/skiwetter/actions/workflows/ci.yml/badge.svg)](https://github.com/Kugeleis/skiwetter/actions/workflows/ci.yml)
 [![Scrape & Deploy](https://github.com/Kugeleis/skiwetter/actions/workflows/scraper.yml/badge.svg)](https://github.com/Kugeleis/skiwetter/actions/workflows/scraper.yml)
 
-A modern, automated ski weather dashboard that scrapes daily "Tages-News" PDFs from [altenberg.de], extracts temperature, snow depth, snow type, weather condition, last snowfall, and update time, and displays them in a responsive, glassmorphism web interface.
+A modern, automated ski weather dashboard that scrapes daily "Tages-News" PDFs from [altenberg.de], extracts temperature, snow depth, snow type, weather condition, last snowfall, and update time, and displays them in a responsive Milligram interface.
 
 ## 🎯 Project Intention
 
@@ -13,7 +13,7 @@ Automatically fetch the resort's PDF report, parse key metrics, and serve fresh 
 
 - Automated PDF scraping & extraction
 - Independent Zinnwald page scraping with last-known-good data preservation
-- Glassmorphism UI, real-time display
+- Milligram UI with both resort reports and a webcam visible on mobile
 - Fully Dockerized (scraper, web, analysis)
 - Animated snowflakes
 - Built with `uv`, `ruff`, `pytest`
