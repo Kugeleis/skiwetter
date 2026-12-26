@@ -4,10 +4,31 @@
 
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(ellipse at 82% 8%, rgb(255 255 255 / 85%), transparent 42%),
-        linear-gradient(155deg, #d9edf7 0%, #f4f9fc 54%, #e2eef5 100%);
+    background: #e4f2f8;
     overflow-x: hidden;
+}
+
+body::before,
+body::after {
+    bottom: 0;
+    content: "";
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    width: 100%;
+    z-index: 0;
+}
+
+body::before {
+    background: #c7e0ec;
+    clip-path: path("M 0 50 Q 120 5 240 48 T 480 48 T 720 48 T 960 48 T 1200 48 T 1440 48 V 180 H 0 Z");
+    height: 150px;
+}
+
+body::after {
+    background: #fff;
+    clip-path: path("M 0 78 Q 120 32 240 76 T 480 76 T 720 76 T 960 76 T 1200 76 T 1440 76 V 180 H 0 Z");
+    height: 115px;
 }
 
 .dashboard-container {
