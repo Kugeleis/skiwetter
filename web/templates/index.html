@@ -480,7 +480,7 @@
                 </div>
                 {% endif %}
             </div>
-            <div class="footer">
+            <div id="last-fetched" class="footer">
                 Abgerufen: {{ zinnwald.fetched_at }}
             </div>
             {% endif %}
@@ -537,6 +537,28 @@
                 const isoTimestamp = lastUpdatedElement.textContent.replace('Aktualisiert am:', '').trim();
                 if (isoTimestamp) {
                     lastUpdatedElement.textContent = formatLastUpdated(isoTimestamp);
+                }
+            }
+            // Function to format the fetched at timestamp
+            function formatFetchedAt(isoTimestamp) {
+                const date = new Date(isoTimestamp);
+                const options = {
+                    year: '2-digit',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                };
+                const formattedDate = new Intl.DateTimeFormat('de-DE', options).format(date);
+                return `Abgerufen: ${formattedDate.replace(',', ' um')} Uhr`;
+            }
+
+            const lastFetchedElement = document.getElementById('last-fetched');
+            if (lastFetchedElement) {
+                const isoTimestamp = lastFetchedElement.textContent.replace('Abgerufen:', '').trim();
+                if (isoTimestamp) {
+                    lastFetchedElement.textContent = formatFetchedAt(isoTimestamp);
                 }
             }
         });
