@@ -5,6 +5,7 @@ It's used to create a static version of the website for deployment on platforms 
 
 import json
 import logging
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ TEMPLATE_DIR: Path = ROOT_DIR / "web" / "templates"
 TEMPLATE_NAME = "index.html"
 OUTPUT_DIR: Path = ROOT_DIR / "docs"
 OUTPUT_FILE: Path = OUTPUT_DIR / "index.html"
+STYLESHEET_FILE: Path = ROOT_DIR / "web" / "static" / "style.css"
 
 
 def load_weather_file(path: Path, missing_message: str) -> dict[str, Any]:
@@ -70,6 +72,9 @@ def generate_static_page() -> None:
         OUTPUT_DIR.mkdir(exist_ok=True)
         with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
             f.write(rendered_html)
+        static_dir = OUTPUT_DIR / "static"
+        static_dir.mkdir(exist_ok=True)
+        shutil.copyfile(STYLESHEET_FILE, static_dir / "style.css")
         logger.info(f"Static page successfully generated at: {OUTPUT_FILE}")
     except Exception as e:
         logger.error(f"Error writing to output file: {e}")

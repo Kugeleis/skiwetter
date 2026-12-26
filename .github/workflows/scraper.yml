@@ -1,4 +1,4 @@
-name: Scrape and Deploy
+name: Scrape & Deploy
 
 on:
   schedule:
@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -36,13 +34,14 @@ jobs:
           key: scrape-done-${{ steps.meta.outputs.date }}
           lookup-only: true
 
-  scrape-and-deploy:
+  scrape:
+    name: Scrape & Validate
     needs: check
     if: needs.check.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -81,6 +80,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [check, scrape]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
 
