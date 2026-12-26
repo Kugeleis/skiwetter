@@ -9,7 +9,7 @@ from web.main import app
 client = TestClient(app)
 HTTP_STATUS_OK = 200
 
-STYLESHEET_TAG = '<link rel="stylesheet" href="/static/style.css">'
+STYLESHEET_TAG = '<link rel="stylesheet" href="static/style.css">'
 
 
 def _inline_stylesheet(html: str) -> str:

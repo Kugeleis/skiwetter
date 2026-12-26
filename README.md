@@ -1,5 +1,8 @@
 # Skiwetter Altenberg
 
+[![CI](https://github.com/Kugeleis/skiwetter/actions/workflows/ci.yml/badge.svg)](https://github.com/Kugeleis/skiwetter/actions/workflows/ci.yml)
+[![Scrape & Deploy](https://github.com/Kugeleis/skiwetter/actions/workflows/scraper.yml/badge.svg)](https://github.com/Kugeleis/skiwetter/actions/workflows/scraper.yml)
+
 A modern, automated ski weather dashboard that scrapes daily "Tages-News" PDFs from [altenberg.de], extracts temperature, snow depth, snow type, weather condition, last snowfall, and update time, and displays them in a responsive, glassmorphism web interface.
 
 ## 🎯 Project Intention
@@ -90,10 +93,12 @@ BROWSER_PATH=$(pwd)/vivaldi_wrapper.sh uv run python tests/visual_test.py
 
 ## 🔄 CI (GitHub Actions)
 
-Runs on **merge requests** targeting `main` (trigger: `pull_request`, types `opened`, `synchronize`, `reopened`):
+The **CI** workflow runs on pushes and pull requests targeting `main`:
 
 - **check**: `ruff check`, `ruff format --check`, `ty check`, `pytest -v` (Playwright Chromium)
 - **build-and-push** (matrix: web, scraper, analysis): builds & pushes to GHCR **only on `push` to `main`** after `check` passes (`github.event_name == 'push' && github.ref == 'refs/heads/main'`). Caches GHA layers (`cache-from: type=gha`, `cache-to: type=gha,mode=max`).
+
+The **Scrape & Deploy** workflow runs on schedule, manual or external dispatch, and pushes to `main`. Its separate **Scrape & Validate** and **Deploy to GitHub Pages** jobs make scraping and publishing status visible independently in Actions.
 
 ## 📄 Tooling
 
