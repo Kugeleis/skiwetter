@@ -143,6 +143,24 @@
             color: #64748b;
         }
 
+        .footer-source {
+            margin-top: 0.15rem;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #94a3b8;
+        }
+
+        .footer-source a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-source a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
         .webcam-container {
             grid-column: 1 / -1;
         }
@@ -426,6 +444,9 @@
             <div id="last-updated" class="footer">
                 Aktualisiert am: {{ weather.last_updated }}
             </div>
+            <div class="footer-source">
+                Quelle <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank" rel="noopener noreferrer">altenberg.de</a>
+            </div>
             {% endif %}
         </div>
 
@@ -482,6 +503,9 @@
             </div>
             <div id="last-fetched" class="footer">
                 Abgerufen: {{ zinnwald.fetched_at }}
+            </div>
+            <div class="footer-source">
+                Quelle <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">zinnwald.de</a>
             </div>
             {% endif %}
         </div>
