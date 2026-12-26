@@ -38,12 +38,16 @@ body::after {
     z-index: 1;
 }
 
+.webcam-container {
+    margin-top: 1rem;
+}
+
 .resort-comparison h2,
 .webcam-container h2 {
     color: #28546a;
     font-size: 1.8rem;
     line-height: 1.1;
-    margin-bottom: 0.3rem;
+    margin-bottom: 1rem;
     text-align: center;
 }
 
