@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
 from web.main import app
 
@@ -15,6 +15,8 @@ LARGE_SNOWFLAKE_FONT_SIZE = 20
 MIN_CONDITION_FONT_SIZE = 12
 WEBCAM_ASPECT_RATIO = 16 / 9
 ASPECT_RATIO_TOLERANCE = 0.02
+MAX_CONTENT_WIDTH = 1120
+CENTERING_TOLERANCE = 2
 
 STYLESHEET_TAG = '<link rel="stylesheet" href="static/style.css">'
 MILLIGRAM_STYLESHEET_TAG = (
@@ -78,6 +80,65 @@ def _dashboard_html() -> str:
         response = client.get("/")
     assert response.status_code == HTTP_STATUS_OK
     return _inline_stylesheet(response.text)
+
+
+def _assert_centered_desktop_layout(page: Page) -> None:
+    """Assert the comparison table and webcam remain centered and bounded."""
+    page.set_viewport_size({"width": 1440, "height": 900})
+    desktop_layout = page.evaluate(
+        """() => {
+            const container = document.querySelector('.container').getBoundingClientRect();
+            const table = document.querySelector('.conditions-table').getBoundingClientRect();
+            const altenberg = document.querySelector('#altenberg-heading').getBoundingClientRect();
+            const zinnwald = document.querySelector('#zinnwald-heading').getBoundingClientRect();
+            return {
+                containerWidth: container.width,
+                viewportWidth: window.innerWidth,
+                tableLeft: table.left,
+                tableWidth: table.width,
+                sameRow: Math.abs(altenberg.top - zinnwald.top) < 1,
+                noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth
+            };
+        }"""
+    )
+    assert desktop_layout["containerWidth"] <= MAX_CONTENT_WIDTH
+    assert desktop_layout["tableWidth"] <= MAX_CONTENT_WIDTH
+    assert desktop_layout["tableLeft"] >= 0
+    assert (
+        abs(desktop_layout["tableLeft"] - (desktop_layout["viewportWidth"] - desktop_layout["tableWidth"]) / 2)
+        < CENTERING_TOLERANCE
+    )
+    assert desktop_layout["sameRow"]
+    assert desktop_layout["noHorizontalOverflow"]
+
+    page.set_viewport_size({"width": 2560, "height": 1440})
+    wide_layout = page.evaluate(
+        """() => {
+            const table = document.querySelector('.conditions-table').getBoundingClientRect();
+            const webcam = document.querySelector('.webcam-iframe').getBoundingClientRect();
+            return {
+                viewportWidth: window.innerWidth,
+                noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+                tableLeft: table.left,
+                tableRight: table.right,
+                tableWidth: table.width,
+                webcamLeft: webcam.left,
+                webcamRight: webcam.right,
+                cells: [...document.querySelectorAll('.conditions-table th, .conditions-table td')]
+                    .map(cell => ({
+                        right: cell.getBoundingClientRect().right,
+                        textFits: cell.scrollWidth <= cell.clientWidth + 1
+                    }))
+            };
+        }"""
+    )
+    assert wide_layout["noHorizontalOverflow"]
+    assert wide_layout["tableWidth"] <= MAX_CONTENT_WIDTH
+    assert wide_layout["tableLeft"] > 0
+    assert wide_layout["tableRight"] < wide_layout["viewportWidth"]
+    assert wide_layout["webcamLeft"] > 0
+    assert wide_layout["webcamRight"] < wide_layout["viewportWidth"]
+    assert all(cell["right"] <= wide_layout["viewportWidth"] and cell["textFits"] for cell in wide_layout["cells"])
 
 
 def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
@@ -220,26 +281,5 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
             < ASPECT_RATIO_TOLERANCE
         )
 
-        page.set_viewport_size({"width": 1440, "height": 900})
-        desktop_layout = page.evaluate(
-            """() => {
-                const container = document.querySelector('.container')
-                    .getBoundingClientRect();
-                const altenberg = document.querySelector(
-                    '#altenberg-heading'
-                ).getBoundingClientRect();
-                const zinnwald = document.querySelector(
-                    '#zinnwald-heading'
-                ).getBoundingClientRect();
-                return {
-                    containerWidth: container.width,
-                    viewportWidth: window.innerWidth,
-                    sameRow: Math.abs(altenberg.top - zinnwald.top) < 1,
-                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth
-                };
-            }"""
-        )
-        assert desktop_layout["containerWidth"] >= desktop_layout["viewportWidth"] - 2
-        assert desktop_layout["sameRow"]
-        assert desktop_layout["noHorizontalOverflow"]
+        _assert_centered_desktop_layout(page)
         browser.close()
