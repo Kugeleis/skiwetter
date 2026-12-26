@@ -4,7 +4,9 @@
 
 body {
     min-height: 100vh;
-    background: #f3f7f9;
+    background:
+        radial-gradient(ellipse at 82% 8%, rgb(255 255 255 / 85%), transparent 42%),
+        linear-gradient(155deg, #d9edf7 0%, #f4f9fc 54%, #e2eef5 100%);
     overflow-x: hidden;
 }
 
