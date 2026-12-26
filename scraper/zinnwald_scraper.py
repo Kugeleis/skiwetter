@@ -19,6 +19,7 @@ class ZinnwaldScraper:
 
     SOURCE_URL = "https://zinnwald.de/skiwetter/"
     REQUEST_TIMEOUT_SECONDS = 20
+    MIN_LABEL_VALUE_CELLS = 2
 
     def __init__(self, data_file: Path | str | None = None) -> None:
         """Initialize the Zinnwald scraper."""
@@ -43,26 +44,9 @@ class ZinnwaldScraper:
         return cleaned or None
 
     @staticmethod
-    def _extract_labeled_value(lines: list[str], labels: tuple[str, ...]) -> str | None:
-        """Find a value in the line immediately following one of the labels."""
-        normalized_lines = [re.sub(r"\s+", " ", line).strip() for line in lines]
-        for index, line in enumerate(normalized_lines):
-            normalized_line = line.casefold()
-            if any(label.casefold() in normalized_line for label in labels):
-                if ":" in line:
-                    inline = line.split(":", 1)[1].strip()
-                    if inline:
-                        return ZinnwaldScraper._clean_value(inline)
-                if index + 1 < len(normalized_lines):
-                    return ZinnwaldScraper._clean_value(normalized_lines[index + 1])
-        return None
-
-    @staticmethod
-    def _extract_between_label(lines: list[str], pattern: str) -> str | None:
-        """Extract a unit-bearing value following a label pattern."""
-        text = "\n".join(lines)
-        match = re.search(pattern, text, flags=re.IGNORECASE)
-        return ZinnwaldScraper._clean_value(match.group(1)) if match else None
+    def _normalize_label(label: str) -> str:
+        """Normalize a displayed field label for matching."""
+        return "".join(character for character in label.casefold() if character.isalnum())
 
     def extract_weather_data(self, html: str) -> dict[str, Any] | None:
         """Extract the supported weather fields from Zinnwald HTML."""
@@ -70,55 +54,56 @@ class ZinnwaldScraper:
         for element in soup(["script", "style", "noscript"]):
             element.decompose()
 
-        lines = [line for line in soup.get_text("\n").splitlines() if line.strip()]
+        labels = {
+            "date_time": {"datum/uhrzeit", "datum uhrzeit"},
+            "weather_condition": {"wetterlage"},
+            "temperature": {"temperatur", "temperatur (in °c)", "temperatur in °c"},
+            "snow_conditions": {"schneeverhältnisse", "schneeverhaeltnisse"},
+            "snow_depth": {"schneehöhe", "schneehoehe"},
+            "trail_conditions": {"loipenbeschaffenheit"},
+            "notes": {"anmerkungen"},
+        }
+        label_to_field = {self._normalize_label(alias): field for field, aliases in labels.items() for alias in aliases}
+        extracted: dict[str, str | None] = dict.fromkeys(labels)
 
-        temperature = self._extract_between_label(
-            lines,
-            r"Temperatur(?:\s*:|\s)\s*(-?\d+(?:[.,]\d+)?\s*°\s*C)",
-        )
-        weather_condition = self._extract_labeled_value(
-            lines,
-            ("Wetterlage",),
-        )
-        snow_depth = self._extract_between_label(
-            lines,
-            r"(?:Schneeh(?:ö|oe)he|Neuschnee|Schneedecke)\s*:?\s*(\d+(?:[.,]\d+)?\s*(?:cm|m))",
-        )
-        snow_type = self._extract_labeled_value(
-            lines,
-            ("Schneeart", "Schneequalität"),
-        )
-        last_snowfall = self._extract_labeled_value(
-            lines,
-            ("letzter Schneefall", "Letzter Schnee"),
-        )
-        observed_at = self._extract_labeled_value(
-            lines,
-            ("Messzeit", "Aktualisiert", "Stand"),
-        )
+        for row in soup.find_all("tr"):
+            cells = [
+                self._clean_value(cell.get_text(" ", strip=True))
+                for cell in row.find_all(["th", "td"], recursive=False)
+            ]
+            if len(cells) < self.MIN_LABEL_VALUE_CELLS or cells[0] is None:
+                continue
+            field = label_to_field.get(self._normalize_label(cells[0]))
+            if field and cells[1]:
+                extracted[field] = cells[1]
 
-        if not any(
-            (
-                temperature,
-                weather_condition,
-                snow_depth,
-                snow_type,
-                last_snowfall,
-                observed_at,
-            )
-        ):
+        # Some versions of the page may render label/value pairs without table rows.
+        lines = [self._clean_value(line) for line in soup.get_text("\n").splitlines()]
+        lines = [line for line in lines if line]
+        for index, line in enumerate(lines[:-1]):
+            field = label_to_field.get(self._normalize_label(line))
+            if field and extracted[field] is None:
+                extracted[field] = lines[index + 1]
+                continue
+
+            if ":" in line:
+                label, value = line.split(":", maxsplit=1)
+                field = label_to_field.get(self._normalize_label(label))
+                if field and extracted[field] is None:
+                    extracted[field] = self._clean_value(value)
+
+        temperature = extracted["temperature"]
+        if temperature and re.fullmatch(r"-?\d+(?:[.,]\d+)?", temperature):
+            extracted["temperature"] = f"{temperature} °C"
+
+        if not any(extracted.values()):
             logger.error("Zinnwald page did not contain recognizable weather fields")
             return None
 
         data: dict[str, Any] = {
             "source": self.SOURCE_URL,
-            "observed_at": observed_at,
+            **extracted,
             "fetched_at": datetime.now(UTC).isoformat(),
-            "temperature": temperature,
-            "weather_condition": weather_condition,
-            "snow_depth": snow_depth,
-            "snow_type": snow_type,
-            "last_snowfall": last_snowfall,
         }
         return data
 

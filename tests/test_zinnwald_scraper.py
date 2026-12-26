@@ -7,20 +7,21 @@ import requests
 from scraper.zinnwald_scraper import ZinnwaldScraper
 
 
-def test_extract_zinnwald_weather_data() -> None:
-    """Extract unit-bearing fields from representative Zinnwald HTML."""
+def test_extract_all_zinnwald_weather_fields() -> None:
+    """Extract every field shown in Zinnwald's ski-weather report."""
     scraper = ZinnwaldScraper(data_file="test_zinnwald_weather.json")
     html = """
     <html>
       <body>
         <h1>Skiwetter Zinnwald</h1>
         <table>
-          <tr><td>Temperatur</td><td>-5 °C</td></tr>
-          <tr><td>Wetterlage:</td><td>leichter Schneefall</td></tr>
-          <tr><td>Schneehöhe</td><td>35 cm</td></tr>
-          <tr><td>Schneeart:</td><td>Pulver</td></tr>
-          <tr><td>Letzter Schneefall:</td><td>24.12.2026</td></tr>
-          <tr><td>Aktualisiert:</td><td>25.12.2026 12:00</td></tr>
+          <tr><td>Datum / Uhrzeit</td><td>26.12.2026, 8.00</td></tr>
+          <tr><td>Wetterlage</td><td>Sprühregen, Nebel, schwachwindig</td></tr>
+          <tr><td>Temperatur (in °C)</td><td>6</td></tr>
+          <tr><td>Schneeverhältnisse</td><td>Nassschnee</td></tr>
+          <tr><td>Schneehöhe</td><td>ca. 9 cm</td></tr>
+          <tr><td>Loipenbeschaffenheit</td><td>Skilaufen nur noch stellenweise möglich</td></tr>
+          <tr><td>Anmerkungen</td><td>Skimagistrale Richtung Bouřňák/Stürmer mit Einschränkungen befahrbar</td></tr>
         </table>
       </body>
     </html>
@@ -29,13 +30,26 @@ def test_extract_zinnwald_weather_data() -> None:
     data = scraper.extract_weather_data(html)
 
     assert data is not None
-    assert data["temperature"] == "-5 °C"
-    assert data["weather_condition"] == "leichter Schneefall"
-    assert data["snow_depth"] == "35 cm"
-    assert data["snow_type"] == "Pulver"
-    assert data["last_snowfall"] == "24.12.2026"
-    assert data["observed_at"] == "25.12.2026 12:00"
+    assert data["date_time"] == "26.12.2026, 8.00"
+    assert data["weather_condition"] == "Sprühregen, Nebel, schwachwindig"
+    assert data["temperature"] == "6 °C"
+    assert data["snow_conditions"] == "Nassschnee"
+    assert data["snow_depth"] == "ca. 9 cm"
+    assert data["trail_conditions"] == "Skilaufen nur noch stellenweise möglich"
+    assert data["notes"] == "Skimagistrale Richtung Bouřňák/Stürmer mit Einschränkungen befahrbar"
     assert data["source"] == ZinnwaldScraper.SOURCE_URL
+
+
+def test_extract_zinnwald_inline_label_value() -> None:
+    """Extract fields rendered as adjacent text rather than table cells."""
+    scraper = ZinnwaldScraper(data_file="test_zinnwald_weather.json")
+    html = "<div>Temperatur (in °C)</div><div>6</div><div>Schneehöhe</div><div>ca. 9 cm</div>"
+
+    data = scraper.extract_weather_data(html)
+
+    assert data is not None
+    assert data["temperature"] == "6 °C"
+    assert data["snow_depth"] == "ca. 9 cm"
 
 
 def test_extract_zinnwald_data_returns_none_for_unrecognized_page() -> None:

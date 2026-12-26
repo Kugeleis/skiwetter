@@ -77,3 +77,28 @@ def test_api_zinnwald_not_found():
 
     assert response.status_code == 404  # noqa: PLR2004
     assert "Zinnwald" in response.json()["error"] or "zinnwald" in response.json()["error"]
+
+
+def test_dashboard_renders_all_zinnwald_fields_independently():
+    zinnwald = {
+        "date_time": "26.12.2026, 8.00",
+        "weather_condition": "Sprühregen, Nebel, schwachwindig",
+        "temperature": "6 °C",
+        "snow_conditions": "Nassschnee",
+        "snow_depth": "ca. 9 cm",
+        "trail_conditions": "Skilaufen nur noch stellenweise möglich",
+        "notes": "Skimagistrale Richtung Bouřňák/Stürmer mit Einschränkungen befahrbar",
+        "fetched_at": "2026-12-26T07:00:00+00:00",
+    }
+    with patch(
+        "web.main.load_weather_data",
+        side_effect=[
+            {"error": "Altenberg data unavailable"},
+            zinnwald,
+        ],
+    ):
+        response = client.get("/")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    for value in zinnwald.values():
+        assert value in response.text

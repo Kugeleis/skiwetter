@@ -326,53 +326,66 @@
                     <div class="notes-text">{{ weather.notes }}</div>
                 </div>
                 {% endif %}
-
-                <h2 class="resort-heading">Zinnwald</h2>
-                {% if zinnwald.error %}
-                <div class="error-message">
-                    {{ zinnwald.error }}
-                </div>
-                {% else %}
-                <div class="grid zinnwald-grid">
-                    {% if zinnwald.temperature %}
-                    <div class="stat-item">
-                        <div class="stat-label">Temperatur</div>
-                        <div class="stat-value">{{ zinnwald.temperature }}</div>
-                    </div>
-                    {% endif %}
-                    {% if zinnwald.weather_condition %}
-                    <div class="stat-item">
-                        <div class="stat-label">Wetterlage</div>
-                        <div class="stat-value">{{ zinnwald.weather_condition }}</div>
-                    </div>
-                    {% endif %}
-                    {% if zinnwald.snow_depth %}
-                    <div class="stat-item">
-                        <div class="stat-label">Schneehöhe</div>
-                        <div class="stat-value">{{ zinnwald.snow_depth }}</div>
-                    </div>
-                    {% endif %}
-                    {% if zinnwald.snow_type %}
-                    <div class="stat-item">
-                        <div class="stat-label">Schneeart</div>
-                        <div class="stat-value">{{ zinnwald.snow_type }}</div>
-                    </div>
-                    {% endif %}
-                    {% if zinnwald.last_snowfall %}
-                    <div class="stat-item">
-                        <div class="stat-label">Letzter Schneefall</div>
-                        <div class="stat-value">{{ zinnwald.last_snowfall }}</div>
-                    </div>
-                    {% endif %}
-                </div>
-                <div class="footer">
-                    {% if zinnwald.observed_at %}Quellstand: {{ zinnwald.observed_at }} · {% endif %}
-                    Abgerufen: {{ zinnwald.fetched_at }}
-                </div>
-                {% endif %}
             </div>
             <div id="last-updated" class="footer">
                 Aktualisiert am: {{ weather.last_updated }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card">
+            <h2 class="resort-heading">Zinnwald</h2>
+            {% if zinnwald.error %}
+            <div class="error-message">
+                {{ zinnwald.error }}
+            </div>
+            {% else %}
+            <div class="grid zinnwald-grid">
+                {% if zinnwald.date_time %}
+                <div class="stat-item">
+                    <div class="stat-label">Datum / Uhrzeit</div>
+                    <div class="stat-value">{{ zinnwald.date_time }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.weather_condition %}
+                <div class="stat-item">
+                    <div class="stat-label">Wetterlage</div>
+                    <div class="stat-value">{{ zinnwald.weather_condition }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.temperature %}
+                <div class="stat-item">
+                    <div class="stat-label">Temperatur</div>
+                    <div class="stat-value">{{ zinnwald.temperature }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.snow_conditions %}
+                <div class="stat-item">
+                    <div class="stat-label">Schneeverhältnisse</div>
+                    <div class="stat-value">{{ zinnwald.snow_conditions }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.snow_depth %}
+                <div class="stat-item">
+                    <div class="stat-label">Schneehöhe</div>
+                    <div class="stat-value">{{ zinnwald.snow_depth }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.trail_conditions %}
+                <div class="stat-item">
+                    <div class="stat-label">Loipenbeschaffenheit</div>
+                    <div class="stat-value">{{ zinnwald.trail_conditions }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.notes %}
+                <div class="notes-section">
+                    <div class="notes-label">Anmerkungen</div>
+                    <div class="notes-text">{{ zinnwald.notes }}</div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="footer">
+                Abgerufen: {{ zinnwald.fetched_at }}
             </div>
             {% endif %}
         </div>

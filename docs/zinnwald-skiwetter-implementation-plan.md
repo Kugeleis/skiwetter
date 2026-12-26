@@ -51,29 +51,30 @@ been inspected or that scraping has been implemented.
    semantics unchanged. Add a Zinnwald-specific data endpoint or equivalent additive
    interface instead of changing the existing response into a different shape.
 
-## Proposed Zinnwald data contract
+## Zinnwald data contract
 
-Confirm the actual fields and units from the source before finalizing this contract. Persist
-only fields that the page actually supplies; do not infer missing values.
+The source could not be fetched from the implementation environment, but the displayed
+field labels and sample values were provided for implementation. Persist the fields the
+page supplies and do not infer missing values.
 
 ```json
 {
   "source": "https://zinnwald.de/skiwetter/",
-  "observed_at": null,
+  "date_time": null,
   "fetched_at": "ISO-8601 timestamp",
   "temperature": null,
   "weather_condition": null,
+  "snow_conditions": null,
   "snow_depth": null,
-  "snow_type": null,
-  "last_snowfall": null
+  "trail_conditions": null,
+  "notes": null
 }
 ```
 
-`observed_at` should describe the source's observation/update time, if available;
-`fetched_at` records when this application retrieved and validated the data. Represent
-unavailable fields as `null`, retain source units (or convert them explicitly and
-consistently), and document any conversions. The field list is a starting point based on
-the existing dashboard, not a claim about Zinnwald's page.
+`date_time` preserves the page's `Datum / Uhrzeit` value; `fetched_at` records when this
+application retrieved and validated the data. Temperature is suffixed with `°C` when the
+source provides only a number. Other values, including approximate snow depth, retain the
+source's wording and units.
 
 ## Implementation phases
 
