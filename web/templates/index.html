@@ -23,16 +23,22 @@
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: var(--text-color);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            min-height: 100svh;
             overflow-x: hidden;
         }
 
         .container {
-            width: 90%;
-            max-width: 800px;
-            padding: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            padding: clamp(0.5rem, 1.2vw, 1rem);
+            margin: 0 auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(0.5rem, 1vw, 0.875rem);
+            align-items: start;
         }
 
         .glass-card {
@@ -40,20 +46,16 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 1.5rem;
+            border-radius: 18px;
+            padding: clamp(0.65rem, 1.2vw, 1rem);
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            transition: transform 0.3s ease;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-5px);
+            min-width: 0;
         }
 
         h1 {
-            font-size: 2rem;
+            font-size: clamp(1.25rem, 2vw, 1.75rem);
             font-weight: 800;
-            margin-bottom: 0.25rem;
+            margin: 0 0 0.15rem;
             background: linear-gradient(to right, #38bdf8, #818cf8);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -62,108 +64,109 @@
 
         .subtitle {
             text-align: center;
-            font-size: 1rem;
+            font-size: 0.8rem;
             color: #94a3b8;
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.65rem;
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
         }
 
         .notes-section {
             grid-column: 1 / -1;
-            /* Span across all columns */
-            margin-top: 1rem;
-            padding: 1rem;
+            margin-top: 0.15rem;
+            padding: 0.55rem 0.7rem;
             background: rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
+            border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .notes-label {
-            font-size: 0.8rem;
+            font-size: 0.65rem;
             color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.15rem;
         }
 
         .notes-text {
-            font-size: 1rem;
+            font-size: 0.85rem;
             color: #fff;
-            line-height: 1.6;
+            line-height: 1.35;
         }
 
         .resort-heading {
-            margin: 1.5rem 0 0.75rem;
-            padding-bottom: 0.5rem;
+            margin: 0 0 0.55rem;
+            padding-bottom: 0.35rem;
             border-bottom: 1px solid var(--glass-border);
-            font-size: 1.1rem;
-            text-align: left;
+            font-size: 1.15rem;
+            text-align: center;
         }
 
         .zinnwald-grid {
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .stat-item {
             background: rgba(255, 255, 255, 0.05);
-            padding: 1rem;
-            border-radius: 16px;
+            padding: 0.55rem 0.4rem;
+            border-radius: 11px;
             text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .stat-item:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-color);
+            min-width: 0;
         }
 
         .stat-label {
-            font-size: 0.8rem;
+            font-size: 0.65rem;
             color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.25rem;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+            margin-bottom: 0.2rem;
         }
 
         .stat-value {
-            font-size: 1.4rem;
+            font-size: 1rem;
             font-weight: 600;
             color: #fff;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
         }
 
         .footer {
-            margin-top: 1.5rem;
+            margin-top: 0.5rem;
             text-align: center;
-            font-size: 0.75rem;
+            font-size: 0.65rem;
             color: #64748b;
         }
 
         .webcam-container {
-            margin-top: 2rem;
+            grid-column: 1 / -1;
         }
 
         .webcam-iframe {
             width: 100%;
-            height: 450px;
+            height: min(42vh, 360px);
+            min-height: 180px;
             border: 0;
-            border-radius: 16px;
+            border-radius: 12px;
+            display: block;
         }
 
         .webcam-links {
             display: flex;
-            justify-content: space-around;
-            margin-top: 1rem;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
         }
 
         .webcam-links a {
             color: var(--accent-color);
             text-decoration: none;
+            font-size: 0.8rem;
             font-weight: 600;
             transition: color 0.3s ease;
         }
@@ -175,7 +178,101 @@
         .error-message {
             color: #f87171;
             text-align: center;
-            font-size: 1rem;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.45rem;
+            }
+
+            .glass-card {
+                padding: 0.55rem;
+                border-radius: 14px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.3rem;
+            }
+
+            .zinnwald-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .stat-item {
+                padding: 0.38rem 0.25rem;
+                border-radius: 9px;
+            }
+
+            .stat-label {
+                font-size: 0.55rem;
+                letter-spacing: 0;
+            }
+
+            .stat-value {
+                font-size: 0.78rem;
+                line-height: 1.15;
+            }
+
+            .notes-section {
+                padding: 0.4rem 0.5rem;
+            }
+
+            .notes-label {
+                font-size: 0.55rem;
+                letter-spacing: 0;
+            }
+
+            .notes-text {
+                font-size: 0.72rem;
+                line-height: 1.2;
+            }
+
+            .resort-heading {
+                font-size: 0.95rem;
+                margin-bottom: 0.35rem;
+            }
+
+            h1 {
+                font-size: 1.15rem;
+            }
+
+            .subtitle {
+                font-size: 0.65rem;
+                margin-bottom: 0.4rem;
+            }
+
+            .footer {
+                font-size: 0.55rem;
+                margin-top: 0.3rem;
+            }
+
+            .webcam-iframe {
+                height: clamp(120px, 18vh, 155px);
+                min-height: 120px;
+            }
+
+            .webcam-links {
+                gap: 1rem;
+                margin-top: 0.35rem;
+            }
+
+            .webcam-links a {
+                font-size: 0.68rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .stat-value {
+                font-size: 0.7rem;
+            }
+
+            .stat-label {
+                font-size: 0.5rem;
+            }
         }
 
         /* Snowflake animation */
@@ -286,6 +383,7 @@
     </div>
 
     <div class="container">
+        <main class="dashboard-grid">
         <div class="glass-card">
             <h1>Altenberg Skiwetter</h1>
             <div class="subtitle">Aktuelle Bedingungen aus der Region</div>
@@ -400,6 +498,7 @@
                     rel="noopener noreferrer">Webcams Altenberg</a>
             </div>
         </div>
+        </main>
     </div>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
