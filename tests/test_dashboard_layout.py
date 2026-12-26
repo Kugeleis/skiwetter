@@ -10,6 +10,8 @@ from web.main import app
 client = TestClient(app)
 HTTP_STATUS_OK = 200
 SNOWFLAKE_COUNT = 10
+MIN_SNOWFLAKE_FONT_SIZE = 16
+LARGE_SNOWFLAKE_FONT_SIZE = 20
 
 STYLESHEET_TAG = '<link rel="stylesheet" href="static/style.css">'
 MILLIGRAM_STYLESHEET_TAG = (
@@ -116,9 +118,21 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
         assert page.locator("#last-fetched").is_visible()
         assert page.locator(".webcam-iframe").is_visible()
         assert page.locator(".snowflake").count() == SNOWFLAKE_COUNT
-        assert "snowflakes-fall" in page.locator(".snowflake").first.evaluate(
-            "element => getComputedStyle(element).animationName"
+        snowflake_styles = page.locator(".snowflake").evaluate_all(
+            """elements => elements.map(element => {
+                const style = getComputedStyle(element);
+                return {
+                    fontSize: parseFloat(style.fontSize),
+                    left: style.left,
+                    animations: style.animationName
+                };
+            })"""
         )
+        assert min(style["fontSize"] for style in snowflake_styles) >= MIN_SNOWFLAKE_FONT_SIZE
+        assert max(style["fontSize"] for style in snowflake_styles) >= LARGE_SNOWFLAKE_FONT_SIZE
+        assert all(style["left"] != "auto" for style in snowflake_styles)
+        assert all("snowflakes-fall" in style["animations"] for style in snowflake_styles)
+        assert all("snowflakes-shake" in style["animations"] for style in snowflake_styles)
 
         page.set_viewport_size({"width": 1440, "height": 900})
         desktop_layout = page.evaluate(

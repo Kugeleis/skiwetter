@@ -158,14 +158,15 @@ body::after {
 /* Snowflake animation */
 .snowflake {
     position: fixed;
-    top: -10px;
-    color: #8fb6ca;
-    font-size: 1em;
-    font-family: Arial;
-    text-shadow: 0 0 1px #000;
+    top: 0;
+    color: #fff;
+    font-size: 2rem;
+    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+    line-height: 1;
+    text-shadow: 0 0 3px #547d8d, 0 0 8px #fff;
     user-select: none;
     z-index: 0;
-    opacity: 0.65;
+    opacity: 0.9;
     animation-name: snowflakes-fall, snowflakes-shake;
     animation-duration: 10s, 3s;
     animation-timing-function: linear, ease-in-out;
@@ -174,23 +175,26 @@ body::after {
 }
 
 @keyframes snowflakes-fall {
-    0% { top: -10%; }
+    0% { top: 0; }
     100% { top: 100%; }
 }
 
 @keyframes snowflakes-shake {
-    0% { transform: translateX(0px); }
-    50% { transform: translateX(80px); }
-    100% { transform: translateX(0px); }
+    0% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(80px) rotate(180deg); }
+    100% { transform: translateX(0) rotate(360deg); }
 }
 
-.snowflake:nth-of-type(0) { left: 1%; animation-delay: 0s, 0s; }
-.snowflake:nth-of-type(1) { left: 10%; animation-delay: 1s, 1s; }
-.snowflake:nth-of-type(2) { left: 20%; animation-delay: 6s, .5s; }
-.snowflake:nth-of-type(3) { left: 30%; animation-delay: 4s, 2s; }
-.snowflake:nth-of-type(4) { left: 40%; animation-delay: 2s, 2s; }
-.snowflake:nth-of-type(5) { left: 50%; animation-delay: 8s, 3s; }
-.snowflake:nth-of-type(6) { left: 60%; animation-delay: 6s, 2s; }
-.snowflake:nth-of-type(7) { left: 70%; animation-delay: 2.5s, 1s; }
-.snowflake:nth-of-type(8) { left: 80%; animation-delay: 1s, 0s; }
-.snowflake:nth-of-type(9) { left: 90%; animation-delay: 3s, 1.5s; }
+.snowflake:nth-child(1) { left: 1%; animation-delay: 0s, 0s; }
+.snowflake:nth-child(2) { left: 10%; animation-delay: 1s, 1s; }
+.snowflake:nth-child(3) { left: 20%; animation-delay: 6s, .5s; }
+.snowflake:nth-child(4) { left: 30%; animation-delay: 4s, 2s; }
+.snowflake:nth-child(5) { left: 40%; animation-delay: 2s, 2s; }
+.snowflake:nth-child(6) { left: 50%; animation-delay: 8s, 3s; }
+.snowflake:nth-child(7) { left: 60%; animation-delay: 6s, 2s; }
+.snowflake:nth-child(8) { left: 70%; animation-delay: 2.5s, 1s; }
+.snowflake:nth-child(9) { left: 80%; animation-delay: 1s, 0s; }
+.snowflake:nth-child(10) { left: 90%; animation-delay: 3s, 1.5s; }
+
+.snowflake:nth-child(3n + 1) { font-size: 2.2rem; }
+.snowflake:nth-child(3n + 2) { font-size: 1.6rem; }
