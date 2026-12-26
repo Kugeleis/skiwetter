@@ -8,255 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-bg: #0f172a;
-            --card-bg: rgba(255, 255, 255, 0.1);
-            --text-color: #e2e8f0;
-            --accent-color: #38bdf8;
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
-
-        body {
-            margin: 0;
-            font-family: 'Outfit', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 800px;
-            padding: 1rem;
-        }
-
-        .glass-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 1.5rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            transition: transform 0.3s ease;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-5px);
-        }
-
-        h1 {
-            font-size: 2rem;
-            font-weight: 800;
-            margin-bottom: 0.25rem;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-align: center;
-        }
-
-        .subtitle {
-            text-align: center;
-            font-size: 1rem;
-            color: #94a3b8;
-            margin-bottom: 1.5rem;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1rem;
-        }
-
-        .notes-section {
-            grid-column: 1 / -1;
-            /* Span across all columns */
-            margin-top: 1rem;
-            padding: 1rem;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .notes-label {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.5rem;
-        }
-
-        .notes-text {
-            font-size: 1rem;
-            color: #fff;
-            line-height: 1.6;
-        }
-
-        .stat-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 1rem;
-            border-radius: 16px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .stat-item:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-color);
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-value {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .footer {
-            margin-top: 1.5rem;
-            text-align: center;
-            font-size: 0.75rem;
-            color: #64748b;
-        }
-
-        .webcam-container {
-            margin-top: 2rem;
-        }
-
-        .webcam-iframe {
-            width: 100%;
-            height: 450px;
-            border: 0;
-            border-radius: 16px;
-        }
-
-        .webcam-links {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 1rem;
-        }
-
-        .webcam-links a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s ease;
-        }
-
-        .webcam-links a:hover {
-            color: #fff;
-        }
-
-        .error-message {
-            color: #f87171;
-            text-align: center;
-            font-size: 1rem;
-        }
-
-        /* Snowflake animation */
-        .snowflake {
-            position: fixed;
-            top: -10px;
-            color: #fff;
-            font-size: 1em;
-            font-family: Arial;
-            text-shadow: 0 0 1px #000;
-            user-select: none;
-            z-index: -1;
-            animation-name: snowflakes-fall, snowflakes-shake;
-            animation-duration: 10s, 3s;
-            animation-timing-function: linear, ease-in-out;
-            animation-iteration-count: infinite, infinite;
-            animation-play-state: running, running;
-        }
-
-        @keyframes snowflakes-fall {
-            0% {
-                top: -10%;
-            }
-
-            100% {
-                top: 100%;
-            }
-        }
-
-        @keyframes snowflakes-shake {
-            0% {
-                transform: translateX(0px);
-            }
-
-            50% {
-                transform: translateX(80px);
-            }
-
-            100% {
-                transform: translateX(0px);
-            }
-        }
-
-        .snowflake:nth-of-type(0) {
-            left: 1%;
-            animation-delay: 0s, 0s;
-        }
-
-        .snowflake:nth-of-type(1) {
-            left: 10%;
-            animation-delay: 1s, 1s;
-        }
-
-        .snowflake:nth-of-type(2) {
-            left: 20%;
-            animation-delay: 6s, .5s;
-        }
-
-        .snowflake:nth-of-type(3) {
-            left: 30%;
-            animation-delay: 4s, 2s;
-        }
-
-        .snowflake:nth-of-type(4) {
-            left: 40%;
-            animation-delay: 2s, 2s;
-        }
-
-        .snowflake:nth-of-type(5) {
-            left: 50%;
-            animation-delay: 8s, 3s;
-        }
-
-        .snowflake:nth-of-type(6) {
-            left: 60%;
-            animation-delay: 6s, 2s;
-        }
-
-        .snowflake:nth-of-type(7) {
-            left: 70%;
-            animation-delay: 2.5s, 1s;
-        }
-
-        .snowflake:nth-of-type(8) {
-            left: 80%;
-            animation-delay: 1s, 0s;
-        }
-
-        .snowflake:nth-of-type(9) {
-            left: 90%;
-            animation-delay: 3s, 1.5s;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
@@ -274,10 +26,9 @@
     </div>
 
     <div class="container">
+        <main class="dashboard-grid">
         <div class="glass-card">
-            <h1>Altenberg Skiwetter</h1>
-            <div class="subtitle">Aktuelle Bedingungen aus der Region</div>
-
+            <h1>Altenberg</h1>
             {% if weather.error %}
             <div class="error-message">
                 {{ weather.error }}
@@ -316,7 +67,66 @@
                 {% endif %}
             </div>
             <div id="last-updated" class="footer">
-                Aktualisiert am: {{ weather.last_updated }}
+                Abgerufen am <span class="datetime-format">{{ weather.fetched_at }}</span>
+                <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card">
+            <h1>Zinnwald</h1>
+            {% if zinnwald.error %}
+            <div class="error-message">
+                {{ zinnwald.error }}
+            </div>
+            {% else %}
+            <div class="grid zinnwald-grid">
+                {% if zinnwald.date_time %}
+                <div class="stat-item">
+                    <div class="stat-label">Datum / Uhrzeit</div>
+                    <div class="stat-value">{{ zinnwald.date_time }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.weather_condition %}
+                <div class="stat-item">
+                    <div class="stat-label">Wetterlage</div>
+                    <div class="stat-value">{{ zinnwald.weather_condition }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.temperature %}
+                <div class="stat-item">
+                    <div class="stat-label">Temperatur</div>
+                    <div class="stat-value">{{ zinnwald.temperature }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.snow_conditions %}
+                <div class="stat-item">
+                    <div class="stat-label">Schneeverhältnisse</div>
+                    <div class="stat-value">{{ zinnwald.snow_conditions }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.snow_depth %}
+                <div class="stat-item">
+                    <div class="stat-label">Schneehöhe</div>
+                    <div class="stat-value">{{ zinnwald.snow_depth }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.trail_conditions %}
+                <div class="stat-item">
+                    <div class="stat-label">Loipenbeschaffenheit</div>
+                    <div class="stat-value">{{ zinnwald.trail_conditions }}</div>
+                </div>
+                {% endif %}
+                {% if zinnwald.notes %}
+                <div class="notes-section">
+                    <div class="notes-label">Anmerkungen</div>
+                    <div class="notes-text">{{ zinnwald.notes }}</div>
+                </div>
+                {% endif %}
+            </div>
+            <div id="last-fetched" class="footer">
+                Abgerufen am <span class="datetime-format">{{ zinnwald.fetched_at }}</span>
+                <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
             </div>
             {% endif %}
         </div>
@@ -331,13 +141,14 @@
                     rel="noopener noreferrer">Webcams Altenberg</a>
             </div>
         </div>
+        </main>
     </div>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Function to format the date as "Wochentag, DD.MM.YY"
             function formatDisplayDate(isoDate) {
                 const date = new Date(isoDate);
-                const options = { weekday: 'long', year: '2-digit', month: '2-digit', day: '2-digit' };
+                const options = { weekday: 'long', year: '2-digit', month: '2-digit', day: '2-digit', timeZone: 'UTC' };
                 // German locale 'de-DE'
                 return new Intl.DateTimeFormat('de-DE', options).format(date);
             }
@@ -350,29 +161,28 @@
                 }
             }
 
-            // Function to format the last updated timestamp
-            function formatLastUpdated(isoTimestamp) {
+            // Format a timestamp like "2026-12-26T08:02:25.515926+00:00" as "26.12.2026 um 8:02"
+            function formatFooterDateTime(isoTimestamp) {
                 const date = new Date(isoTimestamp);
                 const options = {
-                    year: '2-digit',
+                    year: 'numeric',
                     month: '2-digit',
                     day: '2-digit',
-                    hour: '2-digit',
+                    hour: 'numeric',
                     minute: '2-digit',
-                    hour12: false
+                    hour12: false,
+                    timeZone: 'UTC'
                 };
                 // German locale 'de-DE'
-                const formattedDate = new Intl.DateTimeFormat('de-DE', options).format(date);
-                return `Aktualisiert am: ${formattedDate.replace(',', ' um')} Uhr`;
+                return new Intl.DateTimeFormat('de-DE', options).format(date).replace(',', ' um');
             }
 
-            const lastUpdatedElement = document.getElementById('last-updated');
-            if (lastUpdatedElement) {
-                const isoTimestamp = lastUpdatedElement.textContent.replace('Aktualisiert am:', '').trim();
+            document.querySelectorAll('.datetime-format').forEach(element => {
+                const isoTimestamp = element.textContent.trim();
                 if (isoTimestamp) {
-                    lastUpdatedElement.textContent = formatLastUpdated(isoTimestamp);
+                    element.textContent = formatFooterDateTime(isoTimestamp);
                 }
-            }
+            });
         });
     </script>
 </body>

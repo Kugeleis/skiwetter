@@ -19,6 +19,7 @@ from playwright.sync_api._generated import APIResponse, Browser, BrowserContext
 # (e.g. `uv run scraper/scraper.py`) rather than as a module from the project root.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from common.helpers import get_data_file_path
+from scraper.zinnwald_scraper import ZinnwaldScraper
 
 # Get the data directory using the common helper function.
 # This ensures consistency between local and Docker environments.
@@ -342,7 +343,7 @@ class SkiWeatherScraper:
                     "last_snowfall": "Unknown",
                     "update_time": "Unknown",
                     "notes": None,
-                    "last_updated": "Unknown",
+                    "fetched_at": "Unknown",
                 }
 
                 for table in tables:
@@ -381,8 +382,8 @@ class SkiWeatherScraper:
             data: The weather data dictionary.
         """
         try:
-            # Add the last_updated timestamp
-            data["last_updated"] = datetime.now(UTC).isoformat()
+            # Add the fetched_at timestamp
+            data["fetched_at"] = datetime.now(UTC).isoformat()
 
             os.makedirs(os.path.dirname(self.data_file), exist_ok=True)
             with open(self.data_file, "w") as f:
@@ -409,3 +410,4 @@ class SkiWeatherScraper:
 if __name__ == "__main__":
     scraper = SkiWeatherScraper()
     scraper.run()
+    ZinnwaldScraper().run()
