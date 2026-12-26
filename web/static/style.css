@@ -39,7 +39,6 @@ body::after {
 }
 
 .resort-row {
-    flex-wrap: nowrap;
     margin-bottom: 0.2rem;
 }
 
@@ -48,15 +47,10 @@ body::after {
     padding: 0.4rem;
 }
 
-.resort-row > .resort-column {
-    flex: 0 0 50%;
-    max-width: 50%;
-}
-
 .resort-column h2,
 .webcam-container h2 {
     color: #28546a;
-    font-size: 1.6rem;
+    font-size: 1.8rem;
     line-height: 1.1;
     margin-bottom: 0.3rem;
     text-align: center;
@@ -69,8 +63,8 @@ body::after {
 }
 
 .conditions-table td {
-    font-size: 1rem;
-    line-height: 1.15;
+    font-size: 1.3rem;
+    line-height: 1.2;
     overflow-wrap: anywhere;
     padding: 0.3rem 0.25rem;
     vertical-align: top;
@@ -87,7 +81,7 @@ body::after {
 }
 
 .notes {
-    font-size: 1rem;
+    font-size: 1.3rem;
     line-height: 1.2;
     margin-bottom: 0.3rem;
     overflow-wrap: anywhere;
@@ -95,7 +89,7 @@ body::after {
 
 .footer {
     color: #607580;
-    font-size: 0.9rem;
+    font-size: 1.1rem;
     line-height: 1.2;
     margin-bottom: 0.2rem;
     overflow-wrap: anywhere;
@@ -104,7 +98,7 @@ body::after {
 
 .error-message {
     color: #b42318;
-    font-size: 1rem;
+    font-size: 1.3rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
@@ -122,9 +116,10 @@ body::after {
 }
 
 .webcam-iframe {
+    aspect-ratio: 16 / 9;
     border: 0;
     display: block;
-    height: clamp(145px, 22vh, 210px);
+    height: auto;
     width: 100%;
 }
 
@@ -136,18 +131,34 @@ body::after {
 }
 
 .webcam-links .button {
-    font-size: 1rem;
+    font-size: 1.2rem;
     height: auto;
     line-height: 1.4;
     margin-bottom: 0;
     padding: 0.3rem 1rem;
 }
 
-/* Keep Milligram's two-column resort layout on phones. */
-@media (max-width: 40rem) {
+/* Keep the compact two-panel phone layout without squeezing HiDPI viewports. */
+@media (max-width: 24.99rem) {
     .resort-row {
         flex-direction: row;
         flex-wrap: nowrap;
+    }
+
+    .resort-row > .resort-column {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (min-width: 25rem) and (max-width: 64rem) {
+    .resort-row {
+        flex-direction: column;
+    }
+
+    .resort-row > .resort-column {
+        flex: 0 0 100%;
+        max-width: 100%;
     }
 }
 

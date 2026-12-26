@@ -12,6 +12,9 @@ HTTP_STATUS_OK = 200
 SNOWFLAKE_COUNT = 10
 MIN_SNOWFLAKE_FONT_SIZE = 16
 LARGE_SNOWFLAKE_FONT_SIZE = 20
+MIN_CONDITION_FONT_SIZE = 13
+WEBCAM_ASPECT_RATIO = 16 / 9
+ASPECT_RATIO_TOLERANCE = 0.02
 
 STYLESHEET_TAG = '<link rel="stylesheet" href="static/style.css">'
 MILLIGRAM_STYLESHEET_TAG = (
@@ -24,9 +27,9 @@ MILLIGRAM_LAYOUT_CSS = """
     .container { margin: 0 auto; max-width: 112rem; padding: 0 2rem; width: 100%; }
     .row { display: flex; flex-direction: column; padding: 0; width: 100%; }
     .row .column { flex: 1 1 auto; max-width: 100%; padding: 0 1rem; width: 100%; }
+    .row .column-50 { flex: 0 0 50%; max-width: 50%; }
     @media (min-width: 40rem) {
         .row { flex-direction: row; margin-left: -1rem; width: calc(100% + 2rem); }
-        .row .column-50 { flex: 0 0 50%; max-width: 50%; }
     }
 """
 
@@ -93,7 +96,7 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
             """() => {
                 const bounds = selector => {
                     const rect = document.querySelector(selector).getBoundingClientRect();
-                    return {top: rect.top, bottom: rect.bottom, width: rect.width};
+                    return {top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height};
                 };
                 return {
                     documentHeight: document.documentElement.scrollHeight,
@@ -135,6 +138,87 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
         assert all(style["left"] != "auto" for style in snowflake_styles)
         assert all("snowflakes-fall" in style["animations"] for style in snowflake_styles)
         assert all("snowflakes-shake" in style["animations"] for style in snowflake_styles)
+        assert (
+            float(
+                page.locator(".conditions-table td").first.evaluate(
+                    "element => getComputedStyle(element).fontSize.replace('px', '')"
+                )
+            )
+            >= MIN_CONDITION_FONT_SIZE
+        )
+
+        page.set_viewport_size({"width": 577, "height": 330})
+        hidpi_layout = page.evaluate(
+            """() => {
+                const bounds = selector => {
+                    const rect = document.querySelector(selector).getBoundingClientRect();
+                    return {
+                        top: rect.top,
+                        bottom: rect.bottom,
+                        width: rect.width,
+                        height: rect.height,
+                        right: rect.right
+                    };
+                };
+                return {
+                    viewportWidth: window.innerWidth,
+                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+                    altenberg: bounds('#altenberg-heading'),
+                    zinnwald: bounds('#zinnwald-heading'),
+                    webcam: bounds('.webcam-container'),
+                    iframe: bounds('.webcam-iframe'),
+                    conditions: [...document.querySelectorAll('.conditions-table')]
+                        .flatMap(table => [...table.rows].flatMap(row =>
+                            [...row.cells].map(cell => ({
+                                right: cell.getBoundingClientRect().right,
+                                fontSize: parseFloat(getComputedStyle(cell).fontSize),
+                                textFits: cell.scrollWidth <= cell.clientWidth + 1
+                            }))
+                        ))
+                };
+            }"""
+        )
+        assert hidpi_layout["noHorizontalOverflow"]
+        assert hidpi_layout["zinnwald"]["top"] >= hidpi_layout["altenberg"]["bottom"]
+        assert all(cell["right"] <= hidpi_layout["viewportWidth"] for cell in hidpi_layout["conditions"])
+        assert all(cell["fontSize"] >= MIN_CONDITION_FONT_SIZE for cell in hidpi_layout["conditions"])
+        assert all(cell["textFits"] for cell in hidpi_layout["conditions"])
+        assert (
+            abs(hidpi_layout["iframe"]["width"] / hidpi_layout["iframe"]["height"] - WEBCAM_ASPECT_RATIO)
+            < ASPECT_RATIO_TOLERANCE
+        )
+
+        page.set_viewport_size({"width": 1154, "height": 661})
+        widescreen_layout = page.evaluate(
+            """() => {
+                const bounds = selector => {
+                    const rect = document.querySelector(selector).getBoundingClientRect();
+                    return {top: rect.top, width: rect.width, height: rect.height};
+                };
+                return {
+                    viewportWidth: window.innerWidth,
+                    noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+                    altenberg: bounds('#altenberg-heading'),
+                    zinnwald: bounds('#zinnwald-heading'),
+                    iframe: bounds('.webcam-iframe'),
+                    cells: [...document.querySelectorAll('.conditions-table td')].map(cell => ({
+                        right: cell.getBoundingClientRect().right,
+                        textFits: cell.scrollWidth <= cell.clientWidth + 1
+                    }))
+                };
+            }"""
+        )
+        assert widescreen_layout["noHorizontalOverflow"]
+        assert abs(widescreen_layout["altenberg"]["top"] - widescreen_layout["zinnwald"]["top"]) < 1
+        assert all(
+            cell["right"] <= widescreen_layout["viewportWidth"] and cell["textFits"]
+            for cell in widescreen_layout["cells"]
+        )
+        assert widescreen_layout["iframe"]["width"] > widescreen_layout["viewportWidth"] * 0.9
+        assert (
+            abs(widescreen_layout["iframe"]["width"] / widescreen_layout["iframe"]["height"] - WEBCAM_ASPECT_RATIO)
+            < ASPECT_RATIO_TOLERANCE
+        )
 
         page.set_viewport_size({"width": 1440, "height": 900})
         desktop_layout = page.evaluate(
