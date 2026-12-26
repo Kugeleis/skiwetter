@@ -343,7 +343,7 @@ class SkiWeatherScraper:
                     "last_snowfall": "Unknown",
                     "update_time": "Unknown",
                     "notes": None,
-                    "last_updated": "Unknown",
+                    "fetched_at": "Unknown",
                 }
 
                 for table in tables:
@@ -382,8 +382,8 @@ class SkiWeatherScraper:
             data: The weather data dictionary.
         """
         try:
-            # Add the last_updated timestamp
-            data["last_updated"] = datetime.now(UTC).isoformat()
+            # Add the fetched_at timestamp
+            data["fetched_at"] = datetime.now(UTC).isoformat()
 
             os.makedirs(os.path.dirname(self.data_file), exist_ok=True)
             with open(self.data_file, "w") as f:

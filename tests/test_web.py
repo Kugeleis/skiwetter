@@ -15,12 +15,12 @@ def test_read_root_no_data():
 
 
 def test_read_root_with_data():
-    mock_data = '{"date": "2025-11-22", "temperature": "-5°C", "last_updated": "2025-11-22T12:30:00+00:00"}'
+    mock_data = '{"date": "2025-11-22", "temperature": "-5°C", "fetched_at": "2025-11-22T12:30:00+00:00"}'
     with patch("pathlib.Path.exists", return_value=True):
         with patch("builtins.open", mock_open(read_data=mock_data)):
             with patch(
                 "json.load",
-                return_value={"date": "2025-11-22", "temperature": "-5°C", "last_updated": "2025-11-22T12:30:00+00:00"},
+                return_value={"date": "2025-11-22", "temperature": "-5°C", "fetched_at": "2025-11-22T12:30:00+00:00"},
             ):
                 response = client.get("/")
                 assert response.status_code == 200  # noqa: PLR2004

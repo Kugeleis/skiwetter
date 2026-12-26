@@ -40,7 +40,7 @@ def _dashboard_html() -> str:
         "snow_type": "Nassschnee",
         "last_snowfall": "25.12.2026",
         "notes": "Loipen nur stellenweise möglich",
-        "last_updated": "2026-12-26T08:00:00+01:00",
+        "fetched_at": "2026-12-26T08:00:00+01:00",
     }
     zinnwald = {
         "date_time": "26.12.2026, 8.00",
