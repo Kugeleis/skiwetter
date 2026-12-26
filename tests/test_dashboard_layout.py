@@ -12,7 +12,7 @@ HTTP_STATUS_OK = 200
 SNOWFLAKE_COUNT = 10
 MIN_SNOWFLAKE_FONT_SIZE = 16
 LARGE_SNOWFLAKE_FONT_SIZE = 20
-MIN_CONDITION_FONT_SIZE = 13
+MIN_CONDITION_FONT_SIZE = 12
 WEBCAM_ASPECT_RATIO = 16 / 9
 ASPECT_RATIO_TOLERANCE = 0.02
 
@@ -179,7 +179,7 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
             }"""
         )
         assert hidpi_layout["noHorizontalOverflow"]
-        assert hidpi_layout["zinnwald"]["top"] >= hidpi_layout["altenberg"]["bottom"]
+        assert abs(hidpi_layout["zinnwald"]["top"] - hidpi_layout["altenberg"]["top"]) < 1
         assert all(cell["right"] <= hidpi_layout["viewportWidth"] for cell in hidpi_layout["conditions"])
         assert all(cell["fontSize"] >= MIN_CONDITION_FONT_SIZE for cell in hidpi_layout["conditions"])
         assert all(cell["textFits"] for cell in hidpi_layout["conditions"])

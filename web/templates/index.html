@@ -24,58 +24,78 @@
     </div>
 
     <main class="container dashboard-container">
-        <div class="row resort-row">
-            <section class="column column-50 resort-column" aria-labelledby="altenberg-heading">
-                <h2 id="altenberg-heading">Altenberg</h2>
-                {% if weather.error %}
-                <p class="error-message" role="alert">{{ weather.error }}</p>
-                {% else %}
-                <table class="conditions-table">
-                    <tbody>
-                        <tr><td>Datum</td><td id="date-value">{{ weather.date }}</td></tr>
-                        <tr><td>Temperatur</td><td>{{ weather.temperature }}</td></tr>
-                        <tr><td>Wetterlage</td><td>{{ weather.weather_condition }}</td></tr>
-                        <tr><td>Schneehöhe</td><td>{{ weather.snow_depth }}</td></tr>
-                        <tr><td>Schneeart</td><td>{{ weather.snow_type }}</td></tr>
-                        <tr><td>Letzter Schneefall</td><td>{{ weather.last_snowfall }}</td></tr>
-                    </tbody>
-                </table>
-                {% if weather.notes %}
-                <p class="notes"><strong>Anmerkungen:</strong> {{ weather.notes }}</p>
-                {% endif %}
-                <p id="last-updated" class="footer">
-                    Abgerufen am <span class="datetime-format">{{ weather.fetched_at }}</span><br>
-                    <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/"
-                        target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
-                </p>
-                {% endif %}
-            </section>
-
-            <section class="column column-50 resort-column" aria-labelledby="zinnwald-heading">
-                <h2 id="zinnwald-heading">Zinnwald</h2>
-                {% if zinnwald.error %}
-                <p class="error-message" role="alert">{{ zinnwald.error }}</p>
-                {% else %}
-                <table class="conditions-table">
-                    <tbody>
-                        {% if zinnwald.date_time %}<tr><td>Datum / Uhrzeit</td><td>{{ zinnwald.date_time }}</td></tr>{% endif %}
-                        {% if zinnwald.weather_condition %}<tr><td>Wetterlage</td><td>{{ zinnwald.weather_condition }}</td></tr>{% endif %}
-                        {% if zinnwald.temperature %}<tr><td>Temperatur</td><td>{{ zinnwald.temperature }}</td></tr>{% endif %}
-                        {% if zinnwald.snow_conditions %}<tr><td>Schneeverhältnisse</td><td>{{ zinnwald.snow_conditions }}</td></tr>{% endif %}
-                        {% if zinnwald.snow_depth %}<tr><td>Schneehöhe</td><td>{{ zinnwald.snow_depth }}</td></tr>{% endif %}
-                        {% if zinnwald.trail_conditions %}<tr><td>Loipenbeschaffenheit</td><td>{{ zinnwald.trail_conditions }}</td></tr>{% endif %}
-                    </tbody>
-                </table>
-                {% if zinnwald.notes %}
-                <p class="notes"><strong>Anmerkungen:</strong> {{ zinnwald.notes }}</p>
-                {% endif %}
-                <p id="last-fetched" class="footer">
-                    Abgerufen am <span class="datetime-format">{{ zinnwald.fetched_at }}</span><br>
-                    <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
-                </p>
-                {% endif %}
-            </section>
-        </div>
+        <section class="resort-comparison" aria-labelledby="conditions-heading">
+            <h2 id="conditions-heading">Schneebedingungen</h2>
+            <table class="conditions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Information</th>
+                        <th id="altenberg-heading" scope="col">Altenberg</th>
+                        <th id="zinnwald-heading" scope="col">Zinnwald</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if weather.error or zinnwald.error %}
+                    <tr class="error-row">
+                        <th scope="row">Status</th>
+                        <td>{% if weather.error %}<span class="error-message" role="alert">{{ weather.error }}</span>{% endif %}</td>
+                        <td>{% if zinnwald.error %}<span class="error-message" role="alert">{{ zinnwald.error }}</span>{% endif %}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th scope="row">Datum / Uhrzeit</th>
+                        <td>{% if not weather.error and weather.date %}<span class="date-value">{{ weather.date }}</span>{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.date_time %}{{ zinnwald.date_time }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Temperatur</th>
+                        <td>{% if not weather.error and weather.temperature %}{{ weather.temperature }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.temperature %}{{ zinnwald.temperature }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Wetterlage</th>
+                        <td>{% if not weather.error and weather.weather_condition %}{{ weather.weather_condition }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.weather_condition %}{{ zinnwald.weather_condition }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Schneehöhe</th>
+                        <td>{% if not weather.error and weather.snow_depth %}{{ weather.snow_depth }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.snow_depth %}{{ zinnwald.snow_depth }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Schneeart / -verhältnisse</th>
+                        <td>{% if not weather.error and weather.snow_type %}{{ weather.snow_type }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.snow_conditions %}{{ zinnwald.snow_conditions }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Letzter Schneefall</th>
+                        <td>{% if not weather.error and weather.last_snowfall %}{{ weather.last_snowfall }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.last_snowfall %}{{ zinnwald.last_snowfall }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Loipenbeschaffenheit</th>
+                        <td>{% if not weather.error and weather.trail_conditions %}{{ weather.trail_conditions }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.trail_conditions %}{{ zinnwald.trail_conditions }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Anmerkungen</th>
+                        <td>{% if not weather.error and weather.notes %}{{ weather.notes }}{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.notes %}{{ zinnwald.notes }}{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Abgerufen am</th>
+                        <td>{% if not weather.error and weather.fetched_at %}<span id="last-updated" class="datetime-format">{{ weather.fetched_at }}</span>{% endif %}</td>
+                        <td>{% if not zinnwald.error and zinnwald.fetched_at %}<span id="last-fetched" class="datetime-format">{{ zinnwald.fetched_at }}</span>{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Quelle</th>
+                        <td><a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/"
+                            target="_blank" rel="noopener noreferrer">altenberg.de</a></td>
+                        <td><a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">zinnwald.de</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
 
         <section class="row webcam-row" aria-labelledby="webcam-heading">
             <div class="column webcam-container">
@@ -103,13 +123,12 @@
                 return new Intl.DateTimeFormat('de-DE', options).format(date);
             }
 
-            const dateElement = document.getElementById('date-value');
-            if (dateElement) {
+            document.querySelectorAll('.date-value').forEach(dateElement => {
                 const isoDate = dateElement.textContent.trim();
                 if (isoDate) {
                     dateElement.textContent = formatDisplayDate(isoDate);
                 }
-            }
+            });
 
             // Format a timestamp like "2026-12-26T08:02:25.515926+00:00" as "26.12.2026 um 8:02"
             function formatFooterDateTime(isoTimestamp) {
