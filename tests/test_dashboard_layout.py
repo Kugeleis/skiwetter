@@ -103,7 +103,8 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
                     container: bounds('.container'),
                     altenberg: bounds('#altenberg-heading'),
                     zinnwald: bounds('#zinnwald-heading'),
-                    webcam: bounds('.webcam-container')
+                    webcam: bounds('.webcam-container'),
+                    webcamIframe: bounds('.webcam-iframe')
                 };
             }"""
         )
@@ -112,6 +113,7 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
         assert mobile_layout["container"]["width"] >= mobile_layout["viewportWidth"] - 2
         assert mobile_layout["altenberg"]["top"] < mobile_layout["webcam"]["bottom"]
         assert mobile_layout["zinnwald"]["top"] < mobile_layout["webcam"]["bottom"]
+        assert abs(mobile_layout["webcam"]["width"] - mobile_layout["webcamIframe"]["width"]) < 1
         assert page.locator("#altenberg-heading").is_visible()
         assert page.locator("#zinnwald-heading").is_visible()
         assert page.locator("#last-updated").is_visible()

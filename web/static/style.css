@@ -117,6 +117,10 @@ body::after {
     padding: 0 0.4rem;
 }
 
+.webcam-row > .webcam-container {
+    padding: 0;
+}
+
 .webcam-iframe {
     border: 0;
     display: block;
