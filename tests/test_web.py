@@ -33,7 +33,7 @@ def test_read_root_with_data():
                 assert "2025-11-22T12:30:00+00:00" in response.text
 
                 # Check for the script that formats the timestamp
-                assert "formatLastUpdated(isoTimestamp)" in response.text
+                assert "formatFooterDateTime(isoTimestamp)" in response.text
 
 
 def test_api_data_success():

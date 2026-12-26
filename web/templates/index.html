@@ -67,7 +67,8 @@
                 {% endif %}
             </div>
             <div id="last-updated" class="footer">
-                Aktualisiert am: {{ weather.last_updated }} <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
+                Aktualisiert am <span class="datetime-format">{{ weather.last_updated }}</span>
+                <a href="https://www.altenberg.de/de/p/-de-p-webcams-47951116-/webcams/47951116/" target="_blank" rel="noopener noreferrer">Quelle altenberg.de</a>
             </div>
             {% endif %}
         </div>
@@ -124,7 +125,8 @@
                 {% endif %}
             </div>
             <div id="last-fetched" class="footer">
-                Abgerufen: {{ zinnwald.fetched_at }} <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
+                Abgerufen am <span class="datetime-format">{{ zinnwald.fetched_at }}</span>
+                <a href="https://zinnwald.de/webcam-2/" target="_blank" rel="noopener noreferrer">Quelle zinnwald.de</a>
             </div>
             {% endif %}
         </div>
@@ -146,7 +148,7 @@
             // Function to format the date as "Wochentag, DD.MM.YY"
             function formatDisplayDate(isoDate) {
                 const date = new Date(isoDate);
-                const options = { weekday: 'long', year: '2-digit', month: '2-digit', day: '2-digit' };
+                const options = { weekday: 'long', year: '2-digit', month: '2-digit', day: '2-digit', timeZone: 'UTC' };
                 // German locale 'de-DE'
                 return new Intl.DateTimeFormat('de-DE', options).format(date);
             }
@@ -159,51 +161,28 @@
                 }
             }
 
-            // Function to format the last updated timestamp
-            function formatLastUpdated(isoTimestamp) {
+            // Format a timestamp like "2026-12-26T08:02:25.515926+00:00" as "26.12.2026 um 8:02"
+            function formatFooterDateTime(isoTimestamp) {
                 const date = new Date(isoTimestamp);
                 const options = {
-                    year: '2-digit',
+                    year: 'numeric',
                     month: '2-digit',
                     day: '2-digit',
-                    hour: '2-digit',
+                    hour: 'numeric',
                     minute: '2-digit',
-                    hour12: false
+                    hour12: false,
+                    timeZone: 'UTC'
                 };
                 // German locale 'de-DE'
-                const formattedDate = new Intl.DateTimeFormat('de-DE', options).format(date);
-                return `Aktualisiert am: ${formattedDate.replace(',', ' um')} Uhr`;
+                return new Intl.DateTimeFormat('de-DE', options).format(date).replace(',', ' um');
             }
 
-            const lastUpdatedElement = document.getElementById('last-updated');
-            if (lastUpdatedElement) {
-                const isoTimestamp = lastUpdatedElement.textContent.replace('Aktualisiert am:', '').trim();
+            document.querySelectorAll('.datetime-format').forEach(element => {
+                const isoTimestamp = element.textContent.trim();
                 if (isoTimestamp) {
-                    lastUpdatedElement.textContent = formatLastUpdated(isoTimestamp);
+                    element.textContent = formatFooterDateTime(isoTimestamp);
                 }
-            }
-            // Function to format the fetched at timestamp
-            function formatFetchedAt(isoTimestamp) {
-                const date = new Date(isoTimestamp);
-                const options = {
-                    year: '2-digit',
-                    month: '2-digit',
-                    day: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false
-                };
-                const formattedDate = new Intl.DateTimeFormat('de-DE', options).format(date);
-                return `Abgerufen: ${formattedDate.replace(',', ' um')} Uhr`;
-            }
-
-            const lastFetchedElement = document.getElementById('last-fetched');
-            if (lastFetchedElement) {
-                const isoTimestamp = lastFetchedElement.textContent.replace('Abgerufen:', '').trim();
-                if (isoTimestamp) {
-                    lastFetchedElement.textContent = formatFetchedAt(isoTimestamp);
-                }
-            }
+            });
         });
     </script>
 </body>
