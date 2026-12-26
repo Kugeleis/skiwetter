@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -7,6 +8,26 @@ from web.main import app
 
 client = TestClient(app)
 HTTP_STATUS_OK = 200
+
+STYLESHEET_TAG = '<link rel="stylesheet" href="/static/style.css">'
+
+
+def _inline_stylesheet(html: str) -> str:
+    """Replace the external stylesheet link with inline CSS.
+
+    The page is loaded via ``set_content`` (no HTTP server), so a relative
+    stylesheet link would never resolve. Inlining keeps the layout test
+    self-contained.
+
+    Args:
+        html: The rendered HTML page.
+
+    Returns:
+        The HTML with the stylesheet link replaced by a ``<style>`` block.
+    """
+    css_path = Path(__file__).parent.parent / "web" / "static" / "style.css"
+    css = css_path.read_text()
+    return html.replace(STYLESHEET_TAG, f"<style>{css}</style>")
 
 
 def _dashboard_html() -> str:
@@ -34,7 +55,7 @@ def _dashboard_html() -> str:
     with patch("web.main.load_weather_data", side_effect=[weather, zinnwald]):
         response = client.get("/")
     assert response.status_code == HTTP_STATUS_OK
-    return response.text
+    return _inline_stylesheet(response.text)
 
 
 def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
@@ -67,7 +88,7 @@ def test_dashboard_uses_full_width_and_fits_mobile_viewport() -> None:
         assert mobile_layout["container"]["width"] >= mobile_layout["viewportWidth"] - 2
         assert mobile_layout["altenberg"]["top"] < mobile_layout["webcam"]["bottom"]
         assert mobile_layout["zinnwald"]["top"] < mobile_layout["webcam"]["bottom"]
-        assert page.get_by_text("Altenberg Skiwetter").is_visible()
+        assert page.get_by_text("Altenberg", exact=True).is_visible()
         assert page.get_by_text("Zinnwald", exact=True).is_visible()
         assert page.locator(".webcam-iframe").is_visible()
 

@@ -1,0 +1,304 @@
+:root {
+    --primary-bg: #0f172a;
+    --card-bg: rgba(255, 255, 255, 0.1);
+    --text-color: #e2e8f0;
+    --accent-color: #38bdf8;
+    --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text-color);
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(0.5rem, 1.2vw, 1rem);
+    margin: 0 auto;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1vw, 0.875rem);
+    align-items: start;
+}
+
+.glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: clamp(0.65rem, 1.2vw, 1rem);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    min-width: 0;
+}
+
+h1 {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    font-weight: 800;
+    margin: 0 0 0.15rem;
+    background: linear-gradient(to right, #38bdf8, #818cf8);
+    background-clip: text;
+    color: transparent;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 0.65rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.notes-section {
+    grid-column: 1 / -1;
+    margin-top: 0.15rem;
+    padding: 0.55rem 0.7rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notes-label {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.15rem;
+}
+
+.notes-text {
+    font-size: 0.85rem;
+    color: #fff;
+    line-height: 1.35;
+}
+
+.resort-heading {
+    margin: 0 0 0.55rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+    text-align: center;
+}
+
+.zinnwald-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.55rem 0.4rem;
+    border-radius: 11px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 0;
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    margin-bottom: 0.2rem;
+}
+
+.stat-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.65rem;
+    color: #64748b;
+}
+
+.webcam-container {
+    grid-column: 1 / -1;
+}
+
+.webcam-iframe {
+    width: 100%;
+    height: min(42vh, 360px);
+    min-height: 180px;
+    border: 0;
+    border-radius: 12px;
+    display: block;
+}
+
+.webcam-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.webcam-links a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.webcam-links a:hover {
+    color: #fff;
+}
+
+.error-message {
+    color: #f87171;
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 0.5rem;
+}
+
+@media (max-width: 600px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+
+    .glass-card {
+        padding: 0.55rem;
+        border-radius: 14px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.3rem;
+    }
+
+    .zinnwald-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-item {
+        padding: 0.38rem 0.25rem;
+        border-radius: 9px;
+    }
+
+    .stat-label {
+        font-size: 0.55rem;
+        letter-spacing: 0;
+    }
+
+    .stat-value {
+        font-size: 0.78rem;
+        line-height: 1.15;
+    }
+
+    .notes-section {
+        padding: 0.4rem 0.5rem;
+    }
+
+    .notes-label {
+        font-size: 0.55rem;
+        letter-spacing: 0;
+    }
+
+    .notes-text {
+        font-size: 0.72rem;
+        line-height: 1.2;
+    }
+
+    .resort-heading {
+        font-size: 0.95rem;
+        margin-bottom: 0.35rem;
+    }
+
+    h1 {
+        font-size: 1.15rem;
+    }
+
+    .subtitle {
+        font-size: 0.65rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .footer {
+        font-size: 0.55rem;
+        margin-top: 0.3rem;
+    }
+
+    .webcam-iframe {
+        height: clamp(120px, 18vh, 155px);
+        min-height: 120px;
+    }
+
+    .webcam-links {
+        gap: 1rem;
+        margin-top: 0.35rem;
+    }
+
+    .webcam-links a {
+        font-size: 0.68rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .stat-value {
+        font-size: 0.7rem;
+    }
+
+    .stat-label {
+        font-size: 0.5rem;
+    }
+}
+
+/* Snowflake animation */
+.snowflake {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    font-size: 1em;
+    font-family: Arial;
+    text-shadow: 0 0 1px #000;
+    user-select: none;
+    z-index: -1;
+    animation-name: snowflakes-fall, snowflakes-shake;
+    animation-duration: 10s, 3s;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-play-state: running, running;
+}
+
+@keyframes snowflakes-fall {
+    0% { top: -10%; }
+    100% { top: 100%; }
+}
+
+@keyframes snowflakes-shake {
+    0% { transform: translateX(0px); }
+    50% { transform: translateX(80px); }
+    100% { transform: translateX(0px); }
+}
+
+.snowflake:nth-of-type(0) { left: 1%; animation-delay: 0s, 0s; }
+.snowflake:nth-of-type(1) { left: 10%; animation-delay: 1s, 1s; }
+.snowflake:nth-of-type(2) { left: 20%; animation-delay: 6s, .5s; }
+.snowflake:nth-of-type(3) { left: 30%; animation-delay: 4s, 2s; }
+.snowflake:nth-of-type(4) { left: 40%; animation-delay: 2s, 2s; }
+.snowflake:nth-of-type(5) { left: 50%; animation-delay: 8s, 3s; }
+.snowflake:nth-of-type(6) { left: 60%; animation-delay: 6s, 2s; }
+.snowflake:nth-of-type(7) { left: 70%; animation-delay: 2.5s, 1s; }
+.snowflake:nth-of-type(8) { left: 80%; animation-delay: 1s, 0s; }
+.snowflake:nth-of-type(9) { left: 90%; animation-delay: 3s, 1.5s; }

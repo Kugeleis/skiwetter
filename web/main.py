@@ -6,6 +6,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from common.helpers import get_data_file_path
@@ -18,6 +19,9 @@ app = FastAPI(title="Ski Weather Dashboard")
 
 # Setup templates
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
+
+# Serve static files (CSS, JS)
+app.mount("/static", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")), name="static")
 
 # Get data file path (works both locally and in Docker)
 DATA_FILE: Path = get_data_file_path("weather.json")
