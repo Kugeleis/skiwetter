@@ -1,0 +1,17 @@
+# Home server only: triggers the GitHub workflow on a schedule
+name: skiwetter-trigger
+
+services:
+  skiwetter:
+    image: prefecthq/prefect:3-latest
+    command: python /scripts/skiwetter.py
+    environment:
+      - PREFECT_API_URL=http://prefect-server:4200/api
+    volumes:
+      - ./scripts:/scripts:ro
+    restart: unless-stopped
+    networks: [prefect]
+
+networks:
+  prefect:
+    external: true

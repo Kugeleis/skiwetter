@@ -25,6 +25,9 @@ dev = [
     "types-pyyaml>=6.0.12.20250915",
     "types-requests>=2.32.4.20250913",
 ]
+scheduler = [
+    "prefect>=3.9.9",
+]
 
 [tool.bumpversion]
 current_version = "0.6.12"
@@ -60,3 +63,6 @@ ignore = []
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 pythonpath = ["."]
+
+[tool.uv]
+default-groups = ["dev", "scheduler"]
