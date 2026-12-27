@@ -63,3 +63,6 @@ ignore = []
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 pythonpath = ["."]
+
+[tool.uv]
+default-groups = ["dev", "scheduler"]
