@@ -10,6 +10,30 @@ from web.main import app
 client = TestClient(app)
 
 
+def test_health_endpoint_reports_application_is_running() -> None:
+    """The health check responds even when weather data is unavailable."""
+    with patch("web.main.load_weather_data", side_effect=AssertionError("Health check accessed weather data")):
+        response = client.get("/health")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.json() == {"status": "ok"}
+
+
+def test_dashboard_serves_snowflake_favicon() -> None:
+    """The dashboard links to an SVG favicon served by the app."""
+    page = client.get("/")
+    soup = BeautifulSoup(page.text, "html.parser")
+    icon = soup.find("link", rel="icon")
+    assert isinstance(icon, Tag)
+    assert icon.get("href") == "static/snow_flake.svg"
+    assert icon.get("type") == "image/svg+xml"
+
+    response = client.get("/static/snow_flake.svg")
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.headers["content-type"].startswith("image/svg+xml")
+    assert b"<svg " in response.content
+
+
 def test_read_root_no_data():
     with patch("pathlib.Path.exists", return_value=False):
         response: Response = client.get("/")

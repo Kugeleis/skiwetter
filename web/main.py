@@ -52,6 +52,12 @@ def load_weather_data(
         return {"error": missing_message}
 
 
+@app.get("/health")
+async def health() -> dict[str, str]:
+    """Report that the application is running."""
+    return {"status": "ok"}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request) -> HTMLResponse:
     """Renders the main dashboard page.

@@ -27,6 +27,7 @@ TEMPLATE_NAME = "index.html"
 OUTPUT_DIR: Path = ROOT_DIR / "docs"
 OUTPUT_FILE: Path = OUTPUT_DIR / "index.html"
 STYLESHEET_FILE: Path = ROOT_DIR / "web" / "static" / "style.css"
+FAVICON_FILE: Path = ROOT_DIR / "web" / "static" / "snow_flake.svg"
 
 
 def load_weather_file(path: Path, missing_message: str) -> dict[str, Any]:
@@ -75,6 +76,7 @@ def generate_static_page() -> None:
         static_dir = OUTPUT_DIR / "static"
         static_dir.mkdir(exist_ok=True)
         shutil.copyfile(STYLESHEET_FILE, static_dir / "style.css")
+        shutil.copyfile(FAVICON_FILE, static_dir / "snow_flake.svg")
         logger.info(f"Static page successfully generated at: {OUTPUT_FILE}")
     except Exception as e:
         logger.error(f"Error writing to output file: {e}")
