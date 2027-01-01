@@ -40,6 +40,42 @@ def test_extract_all_zinnwald_weather_fields() -> None:
     assert data["source"] == ZinnwaldScraper.SOURCE_URL
 
 
+def test_empty_zinnwald_table_cells_remain_empty() -> None:
+    """Empty source cells must not pick up following labels or page text."""
+    scraper = ZinnwaldScraper(data_file="test_zinnwald_weather.json")
+    html = """
+    <table>
+      <tr><td><strong>Temperatur (in °C)</strong></td><td>-1</td></tr>
+      <tr><td><strong>Schneeverhältnisse</strong></td><td>&lt;1 cm Neuschnee</td></tr>
+      <tr><td><strong>Schneehöhe</strong></td><td></td></tr>
+      <tr><td><strong>Loipenbeschaffenheit</strong></td><td></td></tr>
+      <tr><td><strong>Anmerkungen</strong></td><td></td></tr>
+    </table>
+    <p>Weitere Informationen</p>
+    """
+
+    data = scraper.extract_weather_data(html)
+
+    assert data is not None
+    assert data["temperature"] == "-1 °C"
+    assert data["snow_conditions"] == "<1 cm Neuschnee"
+    assert data["snow_depth"] is None
+    assert data["trail_conditions"] is None
+    assert data["notes"] is None
+
+
+def test_empty_inline_field_does_not_take_next_label() -> None:
+    """Adjacent labels are not values when an inline field is empty."""
+    scraper = ZinnwaldScraper(data_file="test_zinnwald_weather.json")
+    html = "<div>Schneehöhe</div><div>Loipenbeschaffenheit</div><div>gut</div>"
+
+    data = scraper.extract_weather_data(html)
+
+    assert data is not None
+    assert data["snow_depth"] is None
+    assert data["trail_conditions"] == "gut"
+
+
 def test_extract_zinnwald_inline_label_value() -> None:
     """Extract fields rendered as adjacent text rather than table cells."""
     scraper = ZinnwaldScraper(data_file="test_zinnwald_weather.json")

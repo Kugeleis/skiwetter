@@ -65,6 +65,7 @@ class ZinnwaldScraper:
         }
         label_to_field = {self._normalize_label(alias): field for field, aliases in labels.items() for alias in aliases}
         extracted: dict[str, str | None] = dict.fromkeys(labels)
+        table_fields: set[str] = set()
 
         for row in soup.find_all("tr"):
             cells = [
@@ -74,22 +75,27 @@ class ZinnwaldScraper:
             if len(cells) < self.MIN_LABEL_VALUE_CELLS or cells[0] is None:
                 continue
             field = label_to_field.get(self._normalize_label(cells[0]))
-            if field and cells[1]:
-                extracted[field] = cells[1]
+            if field:
+                table_fields.add(field)
+                if cells[1]:
+                    extracted[field] = cells[1]
 
         # Some versions of the page may render label/value pairs without table rows.
         lines = [self._clean_value(line) for line in soup.get_text("\n").splitlines()]
         lines = [line for line in lines if line]
-        for index, line in enumerate(lines[:-1]):
+        for index, line in enumerate(lines):
             field = label_to_field.get(self._normalize_label(line))
-            if field and extracted[field] is None:
-                extracted[field] = lines[index + 1]
+            if field and field not in table_fields and extracted[field] is None and index + 1 < len(lines):
+                next_line = lines[index + 1]
+                next_label = next_line.split(":", maxsplit=1)[0]
+                if self._normalize_label(next_label) not in label_to_field:
+                    extracted[field] = next_line
                 continue
 
             if ":" in line:
                 label, value = line.split(":", maxsplit=1)
                 field = label_to_field.get(self._normalize_label(label))
-                if field and extracted[field] is None:
+                if field and field not in table_fields and extracted[field] is None:
                     extracted[field] = self._clean_value(value)
 
         temperature = extracted["temperature"]
