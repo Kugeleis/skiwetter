@@ -10,6 +10,15 @@ from web.main import app
 client = TestClient(app)
 
 
+def test_health_endpoint_reports_application_is_running() -> None:
+    """The health check responds even when weather data is unavailable."""
+    with patch("web.main.load_weather_data", side_effect=AssertionError("Health check accessed weather data")):
+        response = client.get("/health")
+
+    assert response.status_code == 200  # noqa: PLR2004
+    assert response.json() == {"status": "ok"}
+
+
 def test_dashboard_serves_snowflake_favicon() -> None:
     """The dashboard links to an SVG favicon served by the app."""
     page = client.get("/")
